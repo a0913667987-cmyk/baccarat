@@ -441,12 +441,26 @@ async function handleRegister() {
     document.getElementById('auth-msg').style.color = '#4ade80';
     document.getElementById('auth-msg').innerText = '註冊成功(初始0分)！請按「會員登入」';
 }
-
 async function handleLogin() {
+    const msg = document.getElementById('auth-msg');
+    msg.style.color = '#facc15';
+    msg.innerText = '正在驗證登入...';
     await syncFromCloud();
     const u = document.getElementById('inp-user').value.trim();
     const p = document.getElementById('inp-pass').value.trim();
     if (!db[u] || db[u].pass !== p) {
+        msg.style.color = '#f87171';
+        msg.innerText = '帳號或密碼錯誤！';
+        return;
+    }
+    msg.innerText = '';
+    curUser = u;
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('admin-open-btn').style.display = db[u].isAdmin ? 'inline-block' : 'none';
+    startRound();
+    if (db[u].isAdmin) openAdmin();
+}
+
         document.getElementById('auth-msg').style.color = '#f87171';
         document.getElementById('auth-msg').innerText = '帳號或密碼錯誤！';
         return;
