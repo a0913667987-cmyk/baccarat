@@ -86,7 +86,6 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 .ch-1000 { background: radial-gradient(circle, #22c55e, #15803d); }
 .ch-5000 { background: radial-gradient(circle, #ec4899, #9d174d); }
 .dg-chip.active { transform: translateY(-5px) scale(1.1); box-shadow: 0 0 12px #fde047; border-style: solid; border-color: #fde047; }
-
 .action-strip { background: #09111e; padding: 5px 8px; display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr 1fr 1fr; gap: 4px; align-items: center; border-top: 1px solid var(--border); font-size: 0.72rem; }
 .act-btn { border: none; border-radius: 5px; padding: 7px 2px; font-weight: bold; font-size: 0.72rem; color: #fff; cursor: pointer; }
 .roads-wrap { background: #fff; color: #000; border-top: 2px solid #334155; }
@@ -123,7 +122,6 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 .ask-b { color: #dc2626; border-color: #fca5a5; }
 .ask-p { color: #2563eb; border-color: #93c5fd; }
 
-/* 10間尊爵黑金選房大廳 */
 #lobby-modal { display: none; position: fixed; inset: 0; background: #090b10; z-index: 1700; flex-direction: column; align-items: center; }
 .lobby-wrap { width: 100%; max-width: 520px; height: 100vh; display: flex; flex-direction: column; }
 .lobby-top { background: linear-gradient(180deg, #1c1917, #0c0a09); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #ca8a04; }
@@ -136,9 +134,7 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 .lb-road-box { display: flex; flex-direction: column; background: #fff; }
 .lb-road { flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); }
 .lb-cell { border: 0.5px solid #e2e8f0; display: flex; align-items: center; justify-content: center; }
-.lb-card-foot { background: #f4f4f5; padding: 2px 5px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #d4d4d8; }
 
-/* 1~9桌多桌快速投注視窗 */
 #multitable-modal { display: none; position: fixed; inset: 0; background: #070b12; z-index: 1750; flex-direction: column; align-items: center; }
 .mt-wrap { width: 100%; max-width: 520px; height: 100vh; display: flex; flex-direction: column; background: #0b1320; }
 .mt-top { background: #162238; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #2b4570; }
@@ -173,9 +169,21 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 .rep-title { background: #0f172a; color: #f8fafc; text-align: center; padding: 12px; font-size: 1.15rem; font-weight: bold; border-bottom: 1px solid #334155; }
 .rep-head, .rep-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr; text-align: center; padding: 9px 6px; font-size: 0.85rem; border-bottom: 1px solid #334155; }
 .rep-head { background: #334155; color: #fde047; font-weight: bold; }
+.rep-body { max-height: 260px; overflow-y: auto; }
+.rep-foot { background: #0f172a; padding: 10px 16px; display: flex; justify-content: space-between; font-weight: bold; color: #fde047; }
+.rep-close { margin-top: 12px; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #fff; background: #dc2626; color: #fff; font-weight: bold; cursor: pointer; }
+.vs-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.side-badge { padding: 4px 12px; border-radius: 6px; font-weight: 900; font-size: 1.1rem; }
+.vs-score { font-size: 2.2rem; font-weight: 900; color: #fde047; }
+.vs-text { font-size: 1.1rem; font-weight: bold; color: #94a3b8; }
+.compare-cards-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.compare-side { display: flex; gap: 6px; }
+.winner-banner { font-size: 1.45rem; font-weight: 900; color: #facc15; margin-bottom: 6px; text-align: center; }
+.win-amount-box { font-size: 1.15rem; font-weight: bold; color: #4ade80; }
 </style>
 </head>
 <body>
+
 <div id="auth-screen">
 <div class="auth-box">
 <div class="auth-title">黑峰娛樂</div>
@@ -259,7 +267,6 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 <div class="b-cell bot-cell" onclick="stageBet('banker')"><div class="big-word lbl-b">庄</div><div class="odds-txt" id="banker-odds-lbl">1:0.95</div><div id="bet-banker"></div></div>
 </div>
 </div>
-
 <div class="chip-bar">
 <div class="dg-chip ch-1" onclick="pickChip(1, this)">1</div>
 <div class="dg-chip ch-5" onclick="pickChip(5, this)">5</div>
@@ -379,13 +386,11 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 <div class="winner-banner win-B" id="res-win-banner">莊贏</div>
 <div class="win-amount-box" id="res-win-money">贏得 +0 分</div>
 </div>
-  <script>
+<script>
 window.onerror = function(msg, url, line) {
     alert('抓到語法錯誤在第 ' + line + ' 行：' + msg);
 };
-</script>
-  
-<script>
+
 let db = JSON.parse(localStorage.getItem('bac_users_db')) || {
     admin: { pass: '8888', balance: 99999, totalIn: 99999, totalNet: 0, isAdmin: true }
 };
@@ -447,514 +452,155 @@ async function handleRegister() {
     document.getElementById('auth-msg').style.color = '#4ade80';
     document.getElementById('auth-msg').innerText = '註冊成功(初始0分)！請按「會員登入」';
 }
+
 async function handleLogin() {
-    const msg = document.getElementById('auth-msg');
-    msg.style.color = '#facc15';
-    msg.innerText = '正在驗證登入...';
     await syncFromCloud();
     const u = document.getElementById('inp-user').value.trim();
     const p = document.getElementById('inp-pass').value.trim();
     if (!db[u] || db[u].pass !== p) {
-        msg.style.color = '#f87171';
-        msg.innerText = '帳號或密碼錯誤！';
+        document.getElementById('auth-msg').style.color = '#f87171';
+        document.getElementById('auth-msg').innerText = '帳號或密碼錯誤！';
         return;
     }
-    msg.innerText = '';
     curUser = u;
     document.getElementById('auth-screen').style.display = 'none';
-    document.getElementById('admin-open-btn').style.display = db[u].isAdmin ? 'inline-block' : 'none';
-    startRound();
-    if (db[u].isAdmin) openAdmin();
+    if (db[u].isAdmin) document.getElementById('admin-open-btn').style.display = 'inline-block';
+    updateUI();
+    initTables();
 }
+
 function logoutUser() {
-    clearInterval(timerId);
-    if (curUser && phase === 'BETTING') { db[curUser].balance += sumObj(confirmed); saveDB(); }
     curUser = null;
+    if (roundTimer) clearInterval(roundTimer);
     document.getElementById('auth-screen').style.display = 'flex';
+    document.getElementById('inp-pass').value = '';
+    document.getElementById('auth-msg').innerText = '';
 }
 
-async function openAdmin() {
-    await syncFromCloud();
+function updateUI() {
+    if (!curUser || !db[curUser]) return;
+    const bal = Math.floor(db[curUser].balance * 100) / 100;
+    document.getElementById('led-bal').innerText = bal;
+    const mtBal = document.getElementById('mt-bal');
+    if (mtBal) mtBal.innerText = bal;
+}
+
+function openAdmin() {
+    document.getElementById('admin-modal').style.display = 'flex';
     document.getElementById('fb-url-inp').value = cloudUrl;
     renderAdminList();
-    document.getElementById('admin-modal').style.display = 'flex';
 }
-function closeAdmin() { document.getElementById('admin-modal').style.display = 'none'; updateUI(); }
+function closeAdmin() { document.getElementById('admin-modal').style.display = 'none'; }
 
 function renderAdminList() {
-    const listEl = document.getElementById('admin-user-list');
-    const keys = Object.keys(db).filter(k => !db[k].isAdmin);
-    if (keys.length === 0) { listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">目前尚無會員註冊</div>'; return; }
-    listEl.innerHTML = keys.map(u => {
-        const info = db[u], net = Math.round(info.totalNet);
-        const netColor = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#cbd5e1');
+    const box = document.getElementById('admin-user-list');
+    box.innerHTML = Object.keys(db).map(u => {
+        const info = db[u];
         return `<div class="user-row">
-            <div class="user-info"><b style="color:#fde047;">會員：${u}</b><span style="font-size:0.75rem;color:#94a3b8;">密碼: ${info.pass}</span></div>
+            <div class="user-info"><b>👤 ${u} ${info.isAdmin ? '(管理員)' : ''}</b><span style="color:#facc15;font-weight:bold;">餘額: ${info.balance}</span></div>
             <div class="user-stats">
-                <div>戶頭餘額<br><b style="color:#facc15;">${Math.floor(info.balance)}</b></div>
-                <div>累計入款<br><b style="color:#38bdf8;">${info.totalIn}</b></div>
-                <div>總輸贏<br><b style="color:${netColor};">${net > 0 ? '+' + net : net}</b></div>
+                <div>總補分: <b>${info.totalIn || 0}</b></div>
+                <div>總輸贏: <b style="color:${(info.totalNet||0)>=0?'#4ade80':'#f87171'}">${info.totalNet || 0}</b></div>
+                <div>密碼: <b>${info.pass}</b></div>
             </div>
             <div class="topup-bar">
-                <input id="topup-val-${u}" class="topup-input" type="number" min="1" max="999999" placeholder="輸入分數">
-                <button class="topup-btn" onclick="adminTopUp('${u}')">補分</button>
-                <button class="topup-btn" style="background:#d97706;" onclick="adminDeduct('${u}')">收分</button>
-                <button class="topup-btn" style="background:#dc2626;" onclick="adminZero('${u}')">歸零</button>
+                <input id="topup-${u}" class="topup-input" type="number" min="1" max="99999" placeholder="輸入補分數 (1~99999)">
+                <button class="topup-btn" onclick="adminTopup('${u}')">確定補分</button>
             </div>
         </div>`;
     }).join('');
 }
 
-async function adminTopUp(u) {
-    const inp = document.getElementById('topup-val-' + u), amt = parseInt(inp.value);
-    if (isNaN(amt) || amt < 1) { alert('請輸入正確分數！'); return; }
-    db[u].balance += amt; db[u].totalIn += amt; await saveDB(); inp.value = ''; renderAdminList(); alert(`已幫【${u}】補分 +${amt}`);
-}
-async function adminDeduct(u) {
-    const inp = document.getElementById('topup-val-' + u), amt = parseInt(inp.value);
-    if (isNaN(amt) || amt < 1) { alert('請輸入正確分數！'); return; }
-    const take = Math.min(amt, Math.floor(db[u].balance));
-    db[u].balance = Math.max(0, db[u].balance - take); await saveDB(); inp.value = ''; renderAdminList(); alert(`已收回 -${take}`);
-}
-async function adminZero(u) {
-    if (!confirm(`確定將【${u}】額度歸零？`)) return;
-    db[u].balance = 0; await saveDB(); renderAdminList();
-}
-
-async function openReport() {
-    if (!curUser) return;
-    await syncFromCloud();
-    const daily = db[curUser].daily || {};
-    const today = new Date().toLocaleDateString('sv-SE');
-    if (!daily[today]) daily[today] = { bet: 0, net: 0 };
-    const dates = Object.keys(daily).sort().reverse();
-    let sumNet = 0;
-    document.getElementById('rep-list').innerHTML = dates.map(d => {
-        const row = daily[d];
-        sumNet += row.net;
-        const cls = row.net > 0 ? 'color:#4ade80' : (row.net < 0 ? 'color:#f87171' : 'color:#cbd5e1');
-        const txt = row.net > 0 ? `+${row.net.toFixed(2)}` : row.net.toFixed(2);
-        return `<div class="rep-row"><div>${d}</div><div>${row.bet.toFixed(2)}</div><div style="${cls};font-weight:bold;">${txt}</div></div>`;
-    }).join('');
-    const totEl = document.getElementById('rep-total-net');
-    totEl.style.color = sumNet > 0 ? '#4ade80' : (sumNet < 0 ? '#f87171' : '#fff');
-    totEl.innerText = sumNet > 0 ? `+${sumNet.toFixed(2)}` : sumNet.toFixed(2);
-    document.getElementById('report-modal').style.display = 'flex';
-}
-
-let audioCtx = null, bgmOn = false, bgmTimer = null, chordStep = 0;
-function toggleBGM() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    bgmOn = !bgmOn;
-    const btn = document.getElementById('bgm-btn');
-    if (bgmOn) {
-        btn.style.background = '#15803d'; btn.style.color = '#fff';
-        const chords = [[174.61, 220, 261.63, 329.63], [164.81, 196, 246.94, 293.66], [146.83, 174.61, 220, 261.63], [130.81, 164.81, 196, 246.94]];
-        const playBar = () => {
-            if (!bgmOn) return;
-            const c = chords[chordStep % chords.length];
-            playSoftNote(c[0] / 2, 1.8, 0.06, 'triangle');
-            c.forEach((f, idx) => setTimeout(() => playSoftNote(f, 1.5, 0.03, 'sine'), idx * 140));
-            chordStep++;
-        };
-        playBar(); bgmTimer = setInterval(playBar, 2000);
-    } else {
-        btn.style.background = '#1e293b'; btn.style.color = '#cbd5e1'; clearInterval(bgmTimer);
-    }
-}
-function playSoftNote(freq, dur, vol = 0.04, type = 'sine') {
-    if (!audioCtx || !bgmOn) return;
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.type = type; osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
-}
-async function openAdmin() {
-    await syncFromCloud();
-    document.getElementById('fb-url-inp').value = cloudUrl;
+async function adminTopup(u) {
+    const val = parseFloat(document.getElementById('topup-' + u).value);
+    if (isNaN(val) || val === 0) return;
+    db[u].balance = Math.round((db[u].balance + val) * 100) / 100;
+    db[u].totalIn = Math.round(((db[u].totalIn || 0) + val) * 100) / 100;
+    await saveDB();
     renderAdminList();
-    document.getElementById('admin-modal').style.display = 'flex';
+    updateUI();
 }
-function closeAdmin() { document.getElementById('admin-modal').style.display = 'none'; updateUI(); }
-
-function renderAdminList() {
-    const listEl = document.getElementById('admin-user-list');
-    const keys = Object.keys(db).filter(k => !db[k].isAdmin);
-    if (keys.length === 0) { listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">目前尚無會員註冊</div>'; return; }
-    listEl.innerHTML = keys.map(u => {
-        const info = db[u], net = Math.round(info.totalNet);
-        const netColor = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#cbd5e1');
-        return `<div class="user-row">
-            <div class="user-info"><b style="color:#fde047;">會員：${u}</b><span style="font-size:0.75rem;color:#94a3b8;">密碼: ${info.pass}</span></div>
-            <div class="user-stats">
-                <div>戶頭餘額<br><b style="color:#facc15;">${Math.floor(info.balance)}</b></div>
-                <div>累計入款<br><b style="color:#38bdf8;">${info.totalIn}</b></div>
-                <div>總輸贏<br><b style="color:${netColor};">${net > 0 ? '+' + net : net}</b></div>
-            </div>
-            <div class="topup-bar">
-                <input id="topup-val-${u}" class="topup-input" type="number" min="1" max="999999" placeholder="輸入分數">
-                <button class="topup-btn" onclick="adminTopUp('${u}')">補分</button>
-                <button class="topup-btn" style="background:#d97706;" onclick="adminDeduct('${u}')">收分</button>
-                <button class="topup-btn" style="background:#dc2626;" onclick="adminZero('${u}')">歸零</button>
-            </div>
-        </div>`;
-    }).join('');
-}
-
-async function adminTopUp(u) {
-    const inp = document.getElementById('topup-val-' + u), amt = parseInt(inp.value);
-    if (isNaN(amt) || amt < 1) { alert('請輸入正確分數！'); return; }
-    db[u].balance += amt; db[u].totalIn += amt; await saveDB(); inp.value = ''; renderAdminList(); alert(`已幫【${u}】補分 +${amt}`);
-}
-async function adminDeduct(u) {
-    const inp = document.getElementById('topup-val-' + u), amt = parseInt(inp.value);
-    if (isNaN(amt) || amt < 1) { alert('請輸入正確分數！'); return; }
-    const take = Math.min(amt, Math.floor(db[u].balance));
-    db[u].balance = Math.max(0, db[u].balance - take); await saveDB(); inp.value = ''; renderAdminList(); alert(`已收回 -${take}`);
-}
-async function adminZero(u) {
-    if (!confirm(`確定將【${u}】額度歸零？`)) return;
-    db[u].balance = 0; await saveDB(); renderAdminList();
-}
-
-async function openReport() {
-    if (!curUser) return;
-    await syncFromCloud();
-    const daily = db[curUser].daily || {};
-    const today = new Date().toLocaleDateString('sv-SE');
-    if (!daily[today]) daily[today] = { bet: 0, net: 0 };
-    const dates = Object.keys(daily).sort().reverse();
-    let sumNet = 0;
-    document.getElementById('rep-list').innerHTML = dates.map(d => {
-        const row = daily[d];
-        sumNet += row.net;
-        const cls = row.net > 0 ? 'color:#4ade80' : (row.net < 0 ? 'color:#f87171' : 'color:#cbd5e1');
-        const txt = row.net > 0 ? `+${row.net.toFixed(2)}` : row.net.toFixed(2);
-        return `<div class="rep-row"><div>${d}</div><div>${row.bet.toFixed(2)}</div><div style="${cls};font-weight:bold;">${txt}</div></div>`;
-    }).join('');
-    const totEl = document.getElementById('rep-total-net');
-    totEl.style.color = sumNet > 0 ? '#4ade80' : (sumNet < 0 ? '#f87171' : '#fff');
-    totEl.innerText = sumNet > 0 ? `+${sumNet.toFixed(2)}` : sumNet.toFixed(2);
-    document.getElementById('report-modal').style.display = 'flex';
-}
-setInterval(async () => { if (curUser && cloudUrl && phase === 'BETTING') { await syncFromCloud(); updateUI(); } }, 3000);
-
-let selectedChip = 100, curTable = 0, phase = 'BETTING', timeLeft = 15, timerId = null, askPreview = null;
-let confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-let pending   = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-let lastBets  = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-let pCards = new Array(), bCards = new Array(), sqResolve = null, activeSq = null;
-
-const LIMITS = {
-    player: { min: 1, max: 5000, name: '閒' }, banker: { min: 1, max: 5000, name: '莊' },
-    tie: { min: 1, max: 625, name: '和' }, ppair: { min: 1, max: 500, name: '閒對' },
-    bpair: { min: 1, max: 500, name: '莊對' }, s6: { min: 1, max: 250, name: '幸運6' }
-};
-
-function genInitHist() {
-    return Array.from({ length: 30 }, () => {
-        const r = Math.random();
-        return { res: r < 0.46 ? 'B' : (r < 0.91 ? 'P' : 'T'), is6: r < 0.08, bp: Math.random() < 0.08, pp: Math.random() < 0.08 };
-    });
-}
-
-function makeLuxuryArt(sub, motifType) {
-    const motifs = {
-        ruyi: `<path d="M25,65 Q45,25 75,35 Q85,40 78,52 Q68,60 55,48 Q42,60 32,78 Q22,82 25,65 Z" fill="none" stroke="url(#g)" stroke-width="4"/><circle cx="72" cy="43" r="6" fill="url(#g)"/>`,
-        bowl: `<path d="M22,48 Q50,82 78,48 Z" fill="url(#g)"/><ellipse cx="50" cy="48" rx="28" ry="7" fill="#fef08a"/><circle cx="42" cy="42" r="6" fill="#facc15"/><circle cx="58" cy="42" r="6" fill="#facc15"/><circle cx="50" cy="37" r="7" fill="#fde047"/>`,
-        phoenix: `<path d="M30,72 Q50,20 75,30 Q60,48 70,68 Q50,55 30,72 Z" fill="url(#g)"/><circle cx="62" cy="32" r="4" fill="#fef08a"/>`,
-        ingot: `<path d="M20,58 L30,44 L70,44 L80,58 Q50,72 20,58 Z" fill="url(#g)"/><ellipse cx="50" cy="44" rx="14" ry="7" fill="#fef08a"/>`,
-        peony: `<circle cx="50" cy="50" r="18" fill="none" stroke="url(#g)" stroke-width="3"/><circle cx="50" cy="50" r="10" fill="url(#g)"/><path d="M50,22 L55,35 L68,35 L58,44 L62,58 L50,50 L38,58 L42,44 L32,35 L45,35 Z" fill="none" stroke="#fde047" stroke-width="1.5"/>`,
-        tripod: `<rect x="30" y="38" width="40" height="24" rx="6" fill="url(#g)"/><line x1="36" y1="62" x2="33" y2="76" stroke="#facc15" stroke-width="4"/><line x1="50" y1="62" x2="50" y2="76" stroke="#facc15" stroke-width="4"/><line x1="64" y1="62" x2="67" y2="76" stroke="#facc15" stroke-width="4"/>`,
-        palace: `<polygon points="50,22 20,42 80,42" fill="url(#g)"/><rect x="28" y="42" width="44" height="26" fill="none" stroke="#facc15" stroke-width="2.5"/><line x1="40" y1="42" x2="40" y2="68" stroke="#facc15" stroke-width="2"/><line x1="60" y1="42" x2="60" y2="68" stroke="#facc15" stroke-width="2"/>`,
-        seal: `<rect x="28" y="48" width="44" height="22" rx="3" fill="url(#g)"/><path d="M38,48 Q50,26 62,48" fill="none" stroke="#fde047" stroke-width="4"/>`,
-        diamond: `<polygon points="50,22 76,44 50,76 24,44" fill="none" stroke="url(#g)" stroke-width="3.5"/><polygon points="50,30 66,44 50,66 34,44" fill="url(#g)" opacity="0.75"/>`,
-        crown: `<path d="M22,64 L26,36 L40,50 L50,28 L60,50 L74,36 L78,64 Z" fill="url(#g)" stroke="#fef08a" stroke-width="1.5"/><rect x="22" y="66" width="56" height="6" rx="2" fill="#fde047"/>`
-    };
-    const svg = `<svg xmlns="http://w3.org" viewBox="0 0 100 110">
-        <defs>
-            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b18"/><stop offset="100%" stop-color="#09090b"/></linearGradient>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></linearGradient>
-        </defs>
-        <rect width="100" height="110" fill="url(#bg)"/>
-        <rect x="4" y="4" width="92" height="102" fill="none" stroke="#ca8a04" stroke-width="1.2" opacity="0.6"/>
-        <circle cx="50" cy="48" r="32" fill="none" stroke="#facc15" stroke-width="0.6" stroke-dasharray="3 3" opacity="0.5"/>
-        ${motifs[motifType] || motifs.crown}
-        <text x="50" y="96" font-size="9" fill="#fde047" font-family="serif" font-weight="bold" text-anchor="middle" letter-spacing="2">${sub}</text>
-    </svg>`;
-    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
-const ROOM_META = [
-    { name: '如意廳', tag: 'EB01', sub: '吉祥如意', motif: 'ruyi', sq: false },
-    { name: '發財廳', tag: 'EB02', sub: '八方聚財', motif: 'bowl', sq: false },
-    { name: '鴻運廳', tag: 'EB03', sub: '鴻運當頭', motif: 'phoenix', sq: false },
-    { name: '聚寶廳', tag: 'EB04', sub: '金玉滿堂', motif: 'ingot', sq: false },
-    { name: '榮華廳', tag: 'EB05', sub: '國色天香', motif: 'peony', sq: false },
-    { name: '富貴廳', tag: 'EB06', sub: '鼎盛千秋', motif: 'tripod', sq: false },
-    { name: '金殿廳', tag: 'EB07', sub: '輝煌金殿', motif: 'palace', sq: false },
-    { name: '帝王廳', tag: 'EB08', sub: '王者風範', motif: 'seal', sq: false },
-    { name: '至尊廳', tag: 'EB09', sub: '璀璨至尊', motif: 'diamond', sq: false },
-    { name: '皇家廳', tag: 'EB10', sub: '皇家尊榮', motif: 'crown', sq: true }
-];
-
-const tables = ROOM_META.map((m, i) => ({
-    id: i, name: m.name, tag: m.tag, artUrl: makeLuxuryArt(m.sub, m.motif), isSq: m.sq,
-    history: genInitHist(),
-    bets: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 },
-    pend: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 },
-    noComm: false
-}));
-
-function enterRoom(idx) {
-    document.getElementById('lobby-modal').style.display = 'none';
-    document.getElementById('multitable-modal').style.display = 'none';
-    if (idx !== curTable) {
-        clearInterval(timerId);
-        if (phase === 'BETTING' && curUser) { db[curUser].balance += sumObj(confirmed); saveDB(); }
-        curTable = idx;
-        isNoCommission = tables[curTable].noComm;
-        document.getElementById('nocomm-pill').classList.toggle('on', isNoCommission);
-        document.getElementById('banker-odds-lbl').innerText = isNoCommission ? '1:1 (6點0.5)' : '1:0.95';
-        startRound();
-    }
-}
-
-function buildRoads(hist, extraAsk) {
-    const list = extraAsk ? hist.concat([{ res: extraAsk, is6: false, bp: false, pp: false, isAsk: true }]) : hist;
-    const cols = new Array();
-    let curCol = null, tiesAfter = 0;
-    list.forEach(item => {
-        if (item.res === 'T') {
-            if (curCol && curCol.length > 0) curCol.at(-1).ties++;
-            else tiesAfter++;
-        } else {
-            if (!curCol || curCol.at(0).res !== item.res) {
-                curCol = [{ res: item.res, ties: tiesAfter, isAsk: item.isAsk }];
-                cols.push(curCol); tiesAfter = 0;
-            } else {
-                curCol.push({ res: item.res, ties: 0, isAsk: item.isAsk });
-            }
-        }
-    });
-    const calcDerived = (step) => {
-        const out = new Array();
-        for (let i = step; i < cols.length; i++) {
-            for (let j = 0; j < cols[i].length; j++) {
-                if (i === step && j === 0) continue;
-                let color = 'P';
-                if (j === 0) color = (cols[i - 1].length === cols[i - 1 - step].length) ? 'B' : 'P';
-                else color = (cols[i - step].length >= j + 1 || cols[i - step].length < j) ? 'B' : 'P';
-                out.push({ res: color, isAsk: cols[i][j].isAsk });
-            }
-        }
-        return out;
-    };
-    return { cols, eye: calcDerived(1), small: calcDerived(2), cock: calcDerived(3) };
-}
-
-function placeDragonGrid(cols, maxCols) {
-    const grid = {};
-    let startCol = 0;
-    cols.forEach(col => {
-        while (grid[`${startCol},0`]) startCol++;
-        let c = startCol, r = 0;
-        col.forEach(cell => {
-            grid[`${c},${r}`] = cell;
-            if (r < 5 && !grid[`${c},${r + 1}`]) r++;
-            else c++;
-        });
-        startCol++;
-    });
-    const maxUsed = Object.keys(grid).reduce((m, k) => Math.max(m, parseInt(k.split(',')[0])), 0);
-    const offset = Math.max(0, maxUsed - maxCols + 1);
-    return { grid, offset };
-}
-
-function renderAllRoads() {
-    const tObj = tables[curTable];
-    document.getElementById('room-name-badge').innerText = `${tObj.name} (${tObj.tag})${tObj.isSq ? ' · 競咪' : ''}`;
-    const hist = tObj.history;
-    document.getElementById('cnt-B').innerText = hist.filter(x => x.res === 'B').length;
-    document.getElementById('cnt-P').innerText = hist.filter(x => x.res === 'P').length;
-    document.getElementById('cnt-T').innerText = hist.filter(x => x.res === 'T').length;
-    document.getElementById('cnt-BP').innerText = hist.filter(x => x.bp).length;
-    document.getElementById('cnt-PP').innerText = hist.filter(x => x.pp).length;
-    document.getElementById('cnt-ALL').innerText = hist.length;
-
-    const beads = hist.slice(-36);
-    let beadHtml = '';
-    for (let c = 0; c < 6; c++) {
-        for (let r = 0; r < 6; r++) {
-            const item = beads[c * 6 + r];
-            let inner = '';
-            if (item) {
-                const txt = item.res === 'B' ? (item.is6 ? '6' : '庄') : (item.res === 'P' ? '闲' : '和');
-                const bpDot = item.bp ? '<span class="dot-bp"></span>' : '';
-                const ppDot = item.pp ? '<span class="dot-pp"></span>' : '';
-                inner = `<div class="bead-dot bg-${item.res}">${txt}${bpDot}${ppDot}</div>`;
-            }
-            beadHtml += `<div class="r-cell" style="grid-column:${c+1};grid-row:${r+1};">${inner}</div>`;
-        }
-    }
-    document.getElementById('bead-road').innerHTML = beadHtml;
-
-    const { cols, eye, small, cock } = buildRoads(hist, askPreview);
-    const { grid, offset } = placeDragonGrid(cols, 18);
-    let bigHtml = '';
-    for (let c = 0; c < 18; c++) {
-        for (let r = 0; r < 6; r++) {
-            const cell = grid[`${c + offset},${r}`];
-            let inner = '';
-            if (cell) {
-                const blink = cell.isAsk ? ' ask-blink' : '';
-function detectGoodPattern(cols) {
-    if (cols.length < 3) return { txt: '好路醞釀中', bg: '#475569' };
-    const last = cols.at(-1), prev1 = cols.at(-2), prev2 = cols.at(-3);
-    if (last.length >= 4) return { txt: `${last.length}連${last[0].res === 'B' ? '莊' : '閒'} (長龍)`, bg: last[0].res === 'B' ? '#dc2626' : '#2563eb' };
-    if (cols.length >= 4 && last.length === 1 && prev1.length === 1 && prev2.length === 1 && cols.at(-4).length === 1) return { txt: '大路單跳', bg: '#d97706' };
-    if ((last.length === 2 && prev1.length === 1 && prev2.length === 2) || (last.length === 1 && prev1.length === 2 && prev2.length === 1)) return { txt: '一房兩廳', bg: '#7c3aed' };
-    if (last.length === 2 && prev1.length === 2 && prev2.length === 2) return { txt: '大路雙跳 (拍拍黐)', bg: '#059669' };
-    return { txt: last[0].res === 'B' ? '莊路走強' : '閒路走強', bg: last[0].res === 'B' ? '#b91c1c' : '#1d4ed8' };
-}
-
 function openLobby() {
-    document.getElementById('lobby-grid').innerHTML = tables.map((t, idx) => {
-        const { cols } = buildRoads(t.history, null);
-        const { grid, offset } = placeDragonGrid(cols, 12);
-        let roadHtml = '';
-        for (let c = 0; c < 12; c++) {
-            for (let r = 0; r < 6; r++) {
-                const cell = grid[`${c + offset},${r}`];
-                roadHtml += `<div class="lb-cell" style="grid-column:${c+1};grid-row:${r+1};">${cell ? `<div class="big-hollow-${cell.res}"></div>` : ''}</div>`;
+    document.getElementById('lobby-modal').style.display = 'flex';
+    document.getElementById('lobby-grid').innerHTML = tables.map((t, i) => {
+        const cols = getBigRoadCols(t.history).slice(-12);
+        let cells = '';
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 12; c++) {
+                const it = cols[c] && cols[c][r];
+                cells += `<div class="lb-cell">${it ? `<div class="big-hollow-${it.res}"></div>` : ''}</div>`;
             }
         }
-        const bCnt = t.history.filter(x => x.res === 'B').length;
-        const pCnt = t.history.filter(x => x.res === 'P').length;
-        const tCnt = t.history.filter(x => x.res === 'T').length;
-        const pat = detectGoodPattern(cols);
-        const sqTag = t.isSq ? `<span style="background:#dc2626;color:#fff;font-size:0.65rem;padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:bold;">競咪</span>` : '';
-        return `<div class="lobby-card" onclick="enterRoom(${idx})">
-            <div class="lb-card-head">
-                <div><b style="color:#fde047;">${t.name}</b> <span style="color:#94a3b8;font-size:0.7rem;">${t.tag}</span>${sqTag}</div>
-                <span style="color:#f87171;font-weight:bold;font-size:0.72rem;">${bCnt}</span>
-            </div>
+        return `<div class="lobby-card" onclick="enterTable(${i})">
+            <div class="lb-card-head"><b style="color:#fde047;">${t.name}</b><span style="color:#4ade80;">${phase==='BETTING'?timeLeft+'s':'開牌'}</span></div>
             <div class="lb-card-body">
-                <div class="lb-art-box">
-                    <img src="${t.artUrl}" style="width:100%;height:100%;object-fit:cover;display:block;">
-                    <div class="lb-name-plate">${t.name}${t.isSq ? ' · 競咪' : ''}</div>
-                </div>
-                <div class="lb-road-box">
-                    <div class="lb-road">${roadHtml}</div>
-                    <div class="lb-card-foot">
-                        <span style="background:${pat.bg};color:#fff;padding:1px 6px;border-radius:3px;font-size:0.65rem;">${pat.txt}</span>
-                        <span style="color:#64748b;font-size:0.65rem;">莊${bCnt} 閒${pCnt} 和${tCnt}</span>
-                    </div>
-                </div>
+                <div class="lb-art-box" style="background:linear-gradient(135deg,#27272a,#09090b);display:flex;align-items:center;justify-content:center;color:#facc15;font-weight:900;">0${i+1}<div class="lb-name-plate">皇家機械臂</div></div>
+                <div class="lb-road-box"><div class="lb-road">${cells}</div></div>
             </div>
         </div>`;
     }).join('');
-    document.getElementById('lobby-modal').style.display = 'flex';
 }
 
 function openMultiTable() {
-    if (!curUser) return;
-    renderMultiList();
     document.getElementById('multitable-modal').style.display = 'flex';
+    updateUI();
+    renderMultiList();
 }
 
 function renderMultiList() {
-    document.getElementById('mt-bal').innerText = Math.floor(db[curUser].balance - sumObj(pending));
-    document.getElementById('mt-list').innerHTML = tables.slice(0, 9).map((t, idx) => {
-        const { cols } = buildRoads(t.history, null);
-        const { grid, offset } = placeDragonGrid(cols, 10);
-        let roadHtml = '';
-        for (let c = 0; c < 10; c++) {
-            for (let r = 0; r < 6; r++) {
-                const cell = grid[`${c + offset},${r}`];
-                roadHtml += `<div class="mt-cell" style="grid-column:${c+1};grid-row:${r+1};">${cell ? `<div class="big-hollow-${cell.res}"></div>` : ''}</div>`;
+    document.getElementById('mt-list').innerHTML = tables.slice(0, 9).map((t, i) => {
+        const cols = getBigRoadCols(t.history).slice(-10);
+        let cells = '';
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 10; c++) {
+                const it = cols[c] && cols[c][r];
+                cells += `<div class="mt-cell">${it ? `<div class="big-hollow-${it.res}"></div>` : ''}</div>`;
             }
         }
-        const getAmt = k => {
-            const tot = t.bets[k] + t.pend[k];
-            if (tot <= 0) return '';
-            return `<div style="font-size:0.68rem;color:${t.pend[k]>0?'#fde047':'#4ade80'};font-weight:bold;">${t.pend[k]>0?'?':'✔'}${tot}</div>`;
-        };
-        const hasPend = sumObj(t.pend) > 0;
         return `<div class="mt-row">
-            <div class="mt-row-head">
-                <div style="display:flex;align-items:center;gap:6px;">
-                    <b style="color:#facc15;">${t.name} (${t.tag})</b>
-                    <button class="mt-enter-btn" onclick="enterRoom(${idx})">進房 ➔</button>
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                    <span style="font-size:0.7rem;color:#94a3b8;">免傭</span>
-                    <div class="sw-pill ${t.noComm ? 'on' : ''}" onclick="toggleMultiNoComm(${idx})"></div>
-                </div>
-            </div>
+            <div class="mt-row-head"><b>${t.name}</b><div><span style="color:#4ade80;margin-right:8px;">${phase==='BETTING'?timeLeft+'s':'開牌'}</span><button class="mt-enter-btn" onclick="enterTable(${i})">進桌</button></div></div>
             <div class="mt-row-body">
-                <div class="mt-road" onclick="enterRoom(${idx})">${roadHtml}</div>
+                <div class="mt-road" onclick="enterTable(${i})">${cells}</div>
                 <div class="mt-bets">
-                    <div class="mt-spot" onclick="multiStage(${idx},'player')"><span style="color:#38bdf8;font-weight:bold;">閒</span>${getAmt('player')}</div>
-                    <div class="mt-spot" onclick="multiStage(${idx},'tie')"><span style="color:#4ade80;font-weight:bold;">和</span>${getAmt('tie')}</div>
-                    <div class="mt-spot" onclick="multiStage(${idx},'banker')"><span style="color:#f87171;font-weight:bold;">莊</span>${getAmt('banker')}</div>
-                    <div class="mt-spot" onclick="multiStage(${idx},'ppair')"><span style="color:#93c5fd;font-size:0.7rem;">閒對</span>${getAmt('ppair')}</div>
-                    <div class="mt-spot" onclick="multiStage(${idx},'s6')"><span style="color:#67e8f9;font-size:0.7rem;">幸6</span>${getAmt('s6')}</div>
-                    <div class="mt-spot" onclick="multiStage(${idx},'bpair')"><span style="color:#fca5a5;font-size:0.7rem;">莊對</span>${getAmt('bpair')}</div>
+                    <div class="mt-spot" style="color:#38bdf8;" onclick="multiStage(${i},'player')">閒 <b>${t.bets.player+t.pend.player}</b></div>
+                    <div class="mt-spot" style="color:#4ade80;" onclick="multiStage(${i},'tie')">和 <b>${t.bets.tie+t.pend.tie}</b></div>
+                    <div class="mt-spot" style="color:#f87171;" onclick="multiStage(${i},'banker')">莊 <b>${t.bets.banker+t.pend.banker}</b></div>
+                    <div class="mt-spot" style="color:#93c5fd;font-size:0.68rem;" onclick="multiStage(${i},'ppair')">閒對 <b>${t.bets.ppair+t.pend.ppair}</b></div>
+                    <div class="mt-spot" style="color:#67e8f9;font-size:0.68rem;" onclick="multiStage(${i},'s6')">幸6 <b>${t.bets.s6+t.pend.s6}</b></div>
+                    <div class="mt-spot" style="color:#fca5a5;font-size:0.68rem;" onclick="multiStage(${i},'bpair')">莊對 <b>${t.bets.bpair+t.pend.bpair}</b></div>
                 </div>
                 <div class="mt-ops">
-                    <button class="mt-op-btn" style="background:${hasPend?'#16a34a':'#334155'};" onclick="multiConfirm(${idx})">✔</button>
-                    <button class="mt-op-btn" style="background:${hasPend?'#dc2626':'#334155'};" onclick="multiCancel(${idx})">✖</button>
+                    <button class="mt-op-btn" style="background:#16a34a;" onclick="multiConfirm(${i})">✔</button>
+                    <button class="mt-op-btn" style="background:#dc2626;" onclick="multiCancel(${i})">✖</button>
                 </div>
             </div>
         </div>`;
     }).join('');
 }
 
-function toggleMultiNoComm(idx) {
-    tables[idx].noComm = !tables[idx].noComm;
-    if (idx === curTable) {
-        isNoCommission = tables[idx].noComm;
-        document.getElementById('nocomm-pill').classList.toggle('on', isNoCommission);
-        document.getElementById('banker-odds-lbl').innerText = isNoCommission ? '1:1 (6點0.5)' : '1:0.95';
-    }
-    renderMultiList();
-}
-
-function multiStage(idx, type) {
-    if (!curUser) return;
+function multiStage(idx, spot) {
+    if (phase !== 'BETTING') return;
     const t = tables[idx];
-    const lim = LIMITS[type];
-    const used = t.bets[type] + t.pend[type];
-    const room = lim.max - used;
-    if (room <= 0) { alert(`${t.name} ${lim.name}已達限紅封頂 ${lim.max}`); return; }
-    const avail = Math.floor(db[curUser].balance - sumObj(pending));
-    if (avail <= 0) { alert('餘額不足，請找管理員補分'); return; }
-    const add = Math.min(selectedChip, avail, room);
-    t.pend[type] += add;
-    playSoftNote(880, 0.08, 0.05, 'sine');
+    if (t.bets[spot] + t.pend[spot] + selectedChip > LIMITS[spot]) return;
+    if (db[curUser].balance < sumObj(pending) + selectedChip) return;
+    t.pend[spot] += selectedChip;
+    if (idx === curTable) { pending[spot] = t.pend[spot]; renderBetBadges(); }
     renderMultiList();
 }
 
 function multiConfirm(idx) {
-    const t = tables[idx];
-    const pendSum = sumObj(t.pend);
-    if (pendSum <= 0) return;
-    const avail = Math.floor(db[curUser].balance - sumObj(pending));
-    if (avail < pendSum) { alert('餘額不足！'); return; }
+    const t = tables[idx], pendSum = sumObj(t.pend);
+    if (pendSum <= 0 || db[curUser].balance < pendSum) return;
     db[curUser].balance -= pendSum;
     for (const k in t.pend) { t.bets[k] += t.pend[k]; t.pend[k] = 0; }
-    if (idx === curTable) confirmed = { ...t.bets };
+    if (idx === curTable) { confirmed = { ...t.bets }; pending = { ...t.pend }; renderBetBadges(); }
     saveDB(); updateUI(); renderMultiList();
-    playSoftNote(1320, 0.12, 0.06, 'sine');
+    playSoftNote(1320, 0.12);
 }
 
 function multiCancel(idx) {
     tables[idx].pend = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+    if (idx === curTable) { pending = { ...tables[idx].pend }; renderBetBadges(); }
     renderMultiList();
 }
 
@@ -969,342 +615,208 @@ fab.addEventListener('pointerdown', e => {
 fab.addEventListener('pointermove', e => {
     if (!fabDrag) return;
     fabMoved = true;
-    fab.style.left = Math.max(4, Math.min(window.innerWidth - 56, e.clientX - fabOffX)) + 'px';
-    fab.style.top = Math.max(40, Math.min(window.innerHeight - 58, e.clientY - fabOffY)) + 'px';
+    fab.style.left = Math.max(6, Math.min(window.innerWidth - 58, e.clientX - fabOffX)) + 'px';
     fab.style.right = 'auto';
+    fab.style.top = Math.max(45, Math.min(window.innerHeight - 65, e.clientY - fabOffY)) + 'px';
 });
-fab.addEventListener('pointerup', () => { fabDrag = false; if (!fabMoved) openGoodRoads(); });
+fab.addEventListener('pointerup', e => {
+    fabDrag = false;
+    try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (!fabMoved) openGoodRoad();
+});
 
-function openGoodRoads() {
+function openGoodRoad() {
+    document.getElementById('goodroad-modal').style.display = 'flex';
     document.getElementById('gr-list-body').innerHTML = tables.map((t, idx) => {
-        const { cols } = buildRoads(t.history, null);
-        const pat = detectGoodPattern(cols);
-        const { grid, offset } = placeDragonGrid(cols, 11);
-        let gridHtml = '';
-        for (let c = 0; c < 11; c++) {
-            for (let r = 0; r < 6; r++) {
-                const cell = grid[`${c + offset},${r}`];
-                gridHtml += `<div class="gr-cell" style="grid-column:${c+1};grid-row:${r+1};">${cell ? `<div class="big-hollow-${cell.res}"></div>` : ''}</div>`;
-            }
+        const cols = getBigRoadCols(t.history), last = cols[cols.length - 1];
+        const tag = (last && last.length >= 4) ? ((last[0].res === 'B' ? '莊' : '閒') + '長龍 ' + last.length + '連') : '單跳好路';
+        const show = cols.slice(-11);
+        let grid = '';
+        for (let r = 0; r < 6; r++) for (let c = 0; c < 11; c++) {
+            const cell = show[c] && show[c][r];
+            grid += `<div class="gr-cell">${cell ? `<div class="big-hollow-${cell.res}"></div>` : ''}</div>`;
         }
         return `<div class="gr-item">
-            <div class="gr-item-top" onclick="enterRoom(${idx})" style="cursor:pointer;">
-                <b>${t.name} (${t.tag}) ${idx === curTable ? '[目前桌]' : ''}</b>
-                <span class="gr-tag" style="background:${pat.bg};">${pat.txt}</span>
-                <span style="color:#facc15;">進桌 ➔</span>
-            </div>
+            <div class="gr-item-top"><span><b>${t.name}</b> (${phase==='BETTING'?timeLeft+'s':'開牌'})</span><span class="gr-tag">${tag}</span></div>
             <div class="gr-body">
-                <div class="gr-mini-road" onclick="enterRoom(${idx})">${gridHtml}</div>
-                                <div class="gr-bet-btns">
-                    <button class="gr-b-btn" style="color:#38bdf8;" onclick="quickBetFromGoodRoad(${idx}, 'player')">闲<span style="font-size:0.65rem;color:#94a3b8;">+${selectedChip}</span></button>
-                    <button class="gr-b-btn" style="color:#f87171;" onclick="quickBetFromGoodRoad(${idx}, 'banker')">庄<span style="font-size:0.65rem;color:#94a3b8;">+${selectedChip}</span></button>
+                <div class="gr-mini-road" onclick="enterTable(${idx});document.getElementById('goodroad-modal').style.display='none';">${grid}</div>
+                <div class="gr-bet-btns">
+                    <button class="gr-b-btn" style="color:#38bdf8;" onclick="enterTable(${idx});document.getElementById('goodroad-modal').style.display='none';stageBet('player');">閒<span style="font-size:0.65rem;color:#94a3b8;">進桌押</span></button>
+                    <button class="gr-b-btn" style="color:#f87171;" onclick="enterTable(${idx});document.getElementById('goodroad-modal').style.display='none';stageBet('banker');">莊<span style="font-size:0.65rem;color:#94a3b8;">進桌押</span></button>
                 </div>
             </div>
         </div>`;
     }).join('');
-    document.getElementById('goodroad-modal').style.display = 'flex';
-}
-function quickBetFromGoodRoad(idx, side) {
-    document.getElementById('goodroad-modal').style.display = 'none';
-    enterRoom(idx);
-    setTimeout(() => { stageBet(side); }, 100);
 }
 
-function sumObj(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
-
-function pickChip(val, el) {
-    selectedChip = val;
-    document.querySelectorAll('.dg-chip').forEach(c => c.classList.remove('active'));
-    el.classList.add('active');
-    playSoftNote(1100, 0.08, 0.05, 'triangle');
+function openReport() {
+    document.getElementById('report-modal').style.display = 'flex';
+    const daily = (curUser && db[curUser] && db[curUser].daily) ? db[curUser].daily : {};
+    const days = Object.keys(daily).sort().reverse();
+    let sumNet = 0;
+    document.getElementById('rep-list').innerHTML = days.length ? days.map(d => {
+        const row = daily[d]; sumNet += row.net || 0;
+        return `<div class="rep-row"><div>${d}</div><div>${Math.floor(row.bet || 0)}</div><div style="color:${row.net>=0?'#4ade80':'#f87171'};font-weight:bold;">${(row.net>=0?'+':'')+row.net.toFixed(2)}</div></div>`;
+    }).join('') : '<div style="padding:18px;text-align:center;color:#94a3b8;">尚無遊戲報表</div>';
+    document.getElementById('rep-total-net').innerText = (sumNet >= 0 ? '+' : '') + sumNet.toFixed(2);
 }
-
-function stageBet(type) {
-    if (phase !== 'BETTING' || !curUser) return;
-    const lim = LIMITS[type];
-    const used = confirmed[type] + pending[type];
-    const room = lim.max - used;
-    if (room <= 0) { alert(`${lim.name}已達限紅封頂 ${lim.max}`); return; }
-    const avail = Math.floor(db[curUser].balance - sumObj(pending));
-    if (avail <= 0) { alert('總分不足！請找管理員補分'); return; }
-    const actualAdd = Math.min(selectedChip, avail, room);
-    pending[type] += actualAdd;
-    playSoftNote(880, 0.09, 0.06, 'sine');
-    updateUI();
-}
-
-function confirmBet() {
-    if (phase !== 'BETTING' || sumObj(pending) === 0) return;
-    db[curUser].balance -= sumObj(pending);
-    for (const k in pending) { confirmed[k] += pending[k]; pending[k] = 0; }
-    tables[curTable].bets = { ...confirmed };
-    lastBets = { ...confirmed };
-    saveDB(); updateUI();
-    playSoftNote(1320, 0.12, 0.06, 'sine');
-}
-
-function repeatBet() {
-    if (phase !== 'BETTING' || sumObj(lastBets) === 0) return;
-    for (const k in lastBets) {
-        if (lastBets[k] > 0) {
-            const avail = Math.floor(db[curUser].balance - sumObj(pending));
-            const room = LIMITS[k].max - (confirmed[k] + pending[k]);
-            const add = Math.min(lastBets[k], avail, room);
-            if (add > 0) pending[k] += add;
-        }
-    }
-    updateUI();
-}
-
-function cancelOrDeal() {
-    if (phase !== 'BETTING') return;
-    if (sumObj(pending) > 0) {
-        pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-        updateUI();
-    } else {
-        clearInterval(timerId);
-        runDeal();
-    }
-}
-
-function updateUI() {
-    if (!curUser) return;
-    document.getElementById('led-bal').innerText = Math.floor(db[curUser].balance - sumObj(pending));
-    document.getElementById('led-bet').innerText = sumObj(confirmed) + sumObj(pending);
-    for (const k in confirmed) {
-        let html = '';
-        if (confirmed[k] > 0) html += `<div class="chip-badge badge-lock">✔${confirmed[k]}</div>`;
-        if (pending[k] > 0) html += `<div class="chip-badge badge-pend">+${pending[k]}?</div>`;
-        document.getElementById('bet-' + k).innerHTML = html;
-    }
-    document.getElementById('red-action-btn').innerText = sumObj(pending) > 0 ? '✖取消' : '⚡開牌';
-}
-
-function startRound() {
-    if (!curUser) return;
-    phase = 'BETTING'; timeLeft = 15; pCards = new Array(); bCards = new Array(); askPreview = null;
-    confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-    pending   = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-    tables[curTable].bets = { ...confirmed };
-    document.getElementById('sq-bar').style.display = 'none';
-    document.getElementById('led-win').innerText = '0';
-    const tr = document.getElementById('timer-ring');
-    tr.className = 'timer-ring'; tr.innerText = timeLeft;
-    renderHand('player'); renderHand('banker'); renderAllRoads(); updateUI();
-
-    clearInterval(timerId);
-    timerId = setInterval(() => {
-        timeLeft--;
-        tr.innerText = timeLeft;
-        if (timeLeft <= 0) {
-            clearInterval(timerId);
-            pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-            updateUI(); runDeal();
-        }
-    }, 1000);
-}
-
-function drawCard(hidden = false) {
-    const suits = new Array('♠', '♥', '♦', '♣');
-    const ranks = new Array('A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K');
-    const suit = suits[Math.floor(Math.random() * 4)], rank = ranks[Math.floor(Math.random() * 13)];
-    const val = rank === 'A' ? 1 : (new Array('10', 'J', 'Q', 'K').includes(rank) ? 0 : parseInt(rank));
-    return { suit, rank, val, isRed: suit === '♥' || suit === '♦', hidden };
-}
-
-function calcScore(cards, onlyShown = false) {
-    return cards.filter(c => !onlyShown || !c.hidden).reduce((s, c) => s + c.val, 0) % 10;
-}
-
-function renderHand(side) {
-    const list = side === 'player' ? pCards : bCards;
-    document.getElementById(side === 'player' ? 'p-cards' : 'b-cards').innerHTML = list.map((c, idx) =>
-        c.hidden ? `<div class="p-card card-back-pattern hidden" onclick="openSq('${side}',${idx})"></div>`
-                 : `<div class="p-card ${c.isRed ? 'red' : ''}"><div>${c.rank}</div><div style="text-align:center;">${c.suit}</div><div style="text-align:right;">${c.rank}</div></div>`
-    ).join('');
-    document.getElementById(side === 'player' ? 'p-score' : 'b-score').innerText = calcScore(list, true);
-}
-
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function armDeliver(side, card) {
-    await sleep(240);
-    (side === 'player' ? pCards : bCards).push(card);
-    playSoftNote(520, 0.06, 0.04, 'triangle');
-    renderHand(side);
-    await sleep(160);
-}
-
-function waitReveal() {
-    if (!pCards.concat(bCards).some(c => c.hidden)) return Promise.resolve();
-    document.getElementById('sq-bar').style.display = 'grid';
-    return new Promise(r => { sqResolve = r; });
-}
-
-function checkRevealDone() {
-    renderHand('player'); renderHand('banker');
-    if (!pCards.concat(bCards).some(c => c.hidden) && sqResolve) {
-        document.getElementById('sq-bar').style.display = 'none';
-        const fn = sqResolve; sqResolve = null; fn();
-    }
-}
-function revealSide(s) { (s === 'player' ? pCards : bCards).forEach(c => c.hidden = false); checkRevealDone(); }
-function revealAll() { pCards.forEach(c => c.hidden = false); bCards.forEach(c => c.hidden = false); checkRevealDone(); }
-
-const pCanvas = document.getElementById('peel-canvas');
-const pCtx = pCanvas.getContext('2d');
-let peelDrag = false, peelCorner = null, peelPt = null;
-
-function drawCardFrontOnCtx(ctx, c, w, h) {
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, h - 4);
-    ctx.fillStyle = c.isRed ? '#dc2626' : '#0f172a';
-    ctx.font = 'bold 34px Arial'; ctx.textAlign = 'center'; ctx.fillText(c.rank, 32, 44);
-    ctx.font = '32px Arial'; ctx.fillText(c.suit, 32, 78);
-    ctx.save(); ctx.translate(w - 32, h - 44); ctx.rotate(Math.PI);
-    ctx.font = 'bold 34px Arial'; ctx.fillText(c.rank, 0, 0);
-    ctx.font = '32px Arial'; ctx.fillText(c.suit, 0, 34); ctx.restore();
-    ctx.font = '95px Arial'; ctx.fillText(c.suit, w / 2, h / 2 + 32);
-}
-
-function drawCardBackOnCtx(ctx, w, h) {
-    ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.strokeRect(6, 6, w - 12, h - 12);
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)'; ctx.lineWidth = 1.5;
-    for (let x = 18; x < w - 14; x += 14) { for (let y = 18; y < h - 14; y += 14) ctx.strokeRect(x, y, 8, 8); }
-    ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(w / 2, h / 2, 46, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.fillStyle = '#facc15'; ctx.font = 'bold 20px Microsoft JhengHei'; ctx.textAlign = 'center'; ctx.fillText('黑峰', w / 2, h / 2 + 7);
-}
-
-function renderPeelFrame() {
-    const w = pCanvas.width, h = pCanvas.height;
-    pCtx.clearRect(0, 0, w, h);
-    if (!activeSq) return;
-    drawCardBackOnCtx(pCtx, w, h);
-    if (!peelDrag || !peelCorner || !peelPt) return;
-
-    const cx = peelCorner.x, cy = peelCorner.y, dx = peelPt.x - cx, dy = peelPt.y - cy, dist = Math.hypot(dx, dy);
-    if (dist < 10) return;
-
-    const mx = (cx + peelPt.x) / 2, my = (cy + peelPt.y) / 2, nx = dx / dist, ny = dy / dist, tx = -ny, ty = nx;
-    const p1 = { x: mx + tx * 600, y: my + ty * 600 }, p2 = { x: mx - tx * 600, y: my - ty * 600 };
-
-    pCtx.save(); pCtx.beginPath(); pCtx.moveTo(cx, cy); pCtx.lineTo(p1.x, p1.y); pCtx.lineTo(p2.x, p2.y); pCtx.closePath(); pCtx.clip();
-    drawCardFrontOnCtx(pCtx, activeSq, w, h); pCtx.restore();
-
-    pCtx.save(); pCtx.beginPath(); pCtx.moveTo(peelPt.x, peelPt.y); pCtx.lineTo(p1.x, p1.y); pCtx.lineTo(p2.x, p2.y); pCtx.closePath(); pCtx.clip();
-    const grad = pCtx.createLinearGradient(peelPt.x, peelPt.y, mx, my);
-    grad.addColorStop(0, '#f8fafc'); grad.addColorStop(0.7, '#cbd5e1'); grad.addColorStop(1, '#64748b');
-    pCtx.fillStyle = grad; pCtx.fillRect(0, 0, w, h); pCtx.restore();
-
-    pCtx.strokeStyle = 'rgba(0,0,0,0.45)'; pCtx.lineWidth = 2; pCtx.beginPath(); pCtx.moveTo(p1.x, p1.y); pCtx.lineTo(p2.x, p2.y); pCtx.stroke();
-}
-
-function getCanvasPos(e) {
-    const rect = pCanvas.getBoundingClientRect();
-    return { x: (e.clientX - rect.left) * (pCanvas.width / rect.width), y: (e.clientY - rect.top) * (pCanvas.height / rect.height) };
-}
-
-pCanvas.addEventListener('pointerdown', e => {
-    if (!activeSq) return;
-    const pos = getCanvasPos(e), w = pCanvas.width, h = pCanvas.height;
-    const corners = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: 0, y: h }, { x: w, y: h }];
-    peelCorner = corners.reduce((best, cur) => Math.hypot(pos.x - cur.x, pos.y - cur.y) < Math.hypot(pos.x - best.x, pos.y - best.y) ? cur : best);
-    peelDrag = true; peelPt = pos; pCanvas.setPointerCapture(e.pointerId); renderPeelFrame();
-});
-pCanvas.addEventListener('pointermove', e => {
-    if (!peelDrag) return;
-    peelPt = getCanvasPos(e);
-    if (Math.hypot(peelPt.x - peelCorner.x, peelPt.y - peelCorner.y) > 235) { peelDrag = false; closeSq(true); return; }
-    renderPeelFrame();
-});
-pCanvas.addEventListener('pointerup', () => { if (peelDrag) { peelDrag = false; peelPt = null; renderPeelFrame(); } });
-
-function openSq(side, idx) {
-    const c = (side === 'player' ? pCards : bCards)[idx];
-    if (!c || !c.hidden) return;
-    activeSq = c; peelDrag = false; peelPt = null;
-    document.getElementById('sq-title').innerText = `${side === 'player' ? '閒家' : '莊家'} 第 ${idx + 1} 張`;
-    document.getElementById('sq-modal').style.display = 'flex'; renderPeelFrame();
+let sqCard = null, sqDrag = false, sqStartY = 0;
+function openSqModal(card) {
+    sqCard = card;
+    document.getElementById('sq-modal').style.display = 'flex';
+    drawPeel(0);
 }
 function closeSq(rev) {
+    if (rev && sqCard) { sqCard.hidden = false; renderHands(); }
+    sqCard = null;
     document.getElementById('sq-modal').style.display = 'none';
-    if (rev && activeSq) { activeSq.hidden = false; checkRevealDone(); }
-    activeSq = null;
+}
+function drawPeel(p) {
+    const cvs = document.getElementById('peel-canvas'), ctx = cvs.getContext('2d'), W = cvs.width, H = cvs.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.fillRect(12, 12, W - 24, H - 24);
+    if (sqCard) {
+        ctx.fillStyle = sqCard.red ? '#dc2626' : '#000';
+        ctx.font = 'bold 42px sans-serif'; ctx.fillText(sqCard.rank, 28, 62); ctx.fillText(sqCard.suit, 28, 108);
+        ctx.font = 'bold 90px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(sqCard.suit, W / 2, H / 2 + 30); ctx.textAlign = 'left';
+    }
+    const ch = Math.max(0, (H - 24) * (1 - p));
+    if (ch > 0) {
+        ctx.fillStyle = '#09090b'; ctx.fillRect(12, 12 + (H - 24 - ch), W - 24, ch);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.strokeRect(14, 14 + (H - 24 - ch), W - 28, Math.max(0, ch - 4));
+    }
+}
+(function() {
+    const cvs = document.getElementById('peel-canvas');
+    cvs.addEventListener('pointerdown', e => { sqDrag = true; sqStartY = e.clientY; });
+    window.addEventListener('pointermove', e => {
+        if (!sqDrag) return;
+        const p = Math.min(1, Math.max(0, Math.abs(e.clientY - sqStartY) / 210));
+        drawPeel(p);
+        if (p >= 0.72) { sqDrag = false; closeSq(true); }
+    });
+    window.addEventListener('pointerup', () => sqDrag = false);
+})();
+
+function drawCard(hidden = false) {
+    const suits = ['♠', '♥', '♣', '♦'], ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const s = suits[Math.floor(Math.random() * 4)], r = ranks[Math.floor(Math.random() * 13)];
+    const val = r === 'A' ? 1 : (['10', 'J', 'Q', 'K'].includes(r) ? 0 : parseInt(r));
+    return { suit: s, rank: r, val, red: s === '♥' || s === '♦', hidden };
+}
+function calcScore(arr) { return arr.reduce((a, c) => a + c.val, 0) % 10; }
+function renderHands() {
+    let pS = 0, bS = 0;
+    document.getElementById('p-cards').innerHTML = pCards.map((c, i) => {
+        if (!c.hidden) pS = (pS + c.val) % 10;
+        return c.hidden ? `<div class="p-card card-back-pattern hidden" onclick="openSqModal(pCards[${i}])"></div>` : `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`;
+    }).join('');
+    document.getElementById('b-cards').innerHTML = bCards.map((c, i) => {
+        if (!c.hidden) bS = (bS + c.val) % 10;
+        return c.hidden ? `<div class="p-card card-back-pattern hidden" onclick="openSqModal(bCards[${i}])"></div>` : `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`;
+    }).join('');
+    document.getElementById('p-score').innerText = pS;
+    document.getElementById('b-score').innerText = bS;
+}
+function revealSide(side) { (side === 'player' ? pCards : bCards).forEach(c => c.hidden = false); renderHands(); }
+function revealAll() { revealSide('player'); revealSide('banker'); document.getElementById('sq-bar').style.display = 'none'; }
+
+async function armDeliver(side, card) {
+    (side === 'player' ? pCards : bCards).push(card);
+    renderHands(); playSoftNote(600, 0.06);
+    await sleep(320);
 }
 
-function showBigResult(pS, bS, code, resTxt, win) {
-    document.getElementById('res-p-score').innerText = pS; document.getElementById('res-b-score').innerText = bS;
-    const renderBigCards = list => list.map(c => `<div class="big-res-card ${c.isRed ? 'red' : ''}"><div>${c.rank}</div><div style="text-align:center;font-size:1.4rem;">${c.suit}</div><div style="text-align:right;">${c.rank}</div></div>`).join('');
-    document.getElementById('res-p-cards').innerHTML = renderBigCards(pCards); document.getElementById('res-b-cards').innerHTML = renderBigCards(bCards);
-    const banner = document.getElementById('res-win-banner');
-    banner.className = 'winner-banner win-' + code; banner.innerText = code === 'B' ? '莊贏' : (code === 'P' ? '閒贏' : '和局');
-    const moneyBox = document.getElementById('res-win-money');
-    if (win > 0) { moneyBox.style.display = 'block'; moneyBox.innerText = `${resTxt}！贏得 +${Math.floor(win)} 分`; playSoftNote(1046.5, 0.25, 0.08, 'sine'); }
-    else { moneyBox.style.display = 'none'; }
-    document.getElementById('big-result-modal').style.display = 'flex';
+function needBankerDraw(bS, p3) {
+    if (p3 === -1) return bS <= 5;
+    if (bS <= 2) return true;
+    if (bS === 3) return p3 !== 8;
+    if (bS === 4) return p3 >= 2 && p3 <= 7;
+    if (bS === 5) return p3 >= 4 && p3 <= 7;
+    if (bS === 6) return p3 === 6 || p3 === 7;
+    return false;
 }
 
-function settleOneHand(betsObj, noCommFlag) {
-    const c1 = drawCard(false), c2 = drawCard(false), c3 = drawCard(false), c4 = drawCard(false);
-    const pH = [c1, c3], bH = [c2, c4];
-    let pS = calcScore(pH), bS = calcScore(bH);
+function settleOneHand(bets, noComm) {
+    const p = [drawCard(), drawCard()], b = [drawCard(), drawCard()];
+    let pS = calcScore(p), bS = calcScore(b);
     if (pS < 8 && bS < 8) {
-        let p3 = null;
-        if (pS <= 5) { const nc = drawCard(false); p3 = nc.val; pH.push(nc); pS = calcScore(pH); }
-        const bNeed = (p3 === null && bS <= 5) || (p3 !== null && (bS <= 2 || (bS === 3 && p3 !== 8) || (bS === 4 && p3 >= 2 && p3 <= 7) || (bS === 5 && p3 >= 4 && p3 <= 7) || (bS === 6 && (p3 === 6 || p3 === 7))));
-        if (bNeed) { bH.push(drawCard(false)); bS = calcScore(bH); }
+        let p3 = -1;
+        if (pS <= 5) { const c = drawCard(); p.push(c); p3 = c.val; pS = calcScore(p); }
+        if (needBankerDraw(bS, p3)) { b.push(drawCard()); bS = calcScore(b); }
     }
     let win = 0, code = 'T', is6 = false;
-    if (pS > bS) { code = 'P'; win += betsObj.player * 2; }
+    if (pS > bS) { code = 'P'; win += (bets.player || 0) * 2; }
     else if (bS > pS) {
         code = 'B';
-        if (bS === 6) {
-            is6 = true;
-            win += betsObj.banker * (noCommFlag ? 1.5 : 1.95);
-            win += betsObj.s6 * ((bH.length === 2 ? 12 : 20) + 1);
-        } else { win += betsObj.banker * (noCommFlag ? 2 : 1.95); }
-    } else { win += betsObj.tie * 9 + betsObj.player + betsObj.banker; }
-    const pp = pH[0].rank === pH[1].rank, bp = bH[0].rank === bH[1].rank;
-    if (pp) win += betsObj.ppair * 12;
-    if (bp) win += betsObj.bpair * 12;
+        if (bS === 6) { is6 = true; win += (bets.banker || 0) * (noComm ? 1.5 : 1.95) + (bets.s6 || 0) * ((b.length === 2 ? 12 : 20) + 1); }
+        else win += (bets.banker || 0) * (noComm ? 2 : 1.95);
+    } else win += (bets.tie || 0) * 9 + (bets.player || 0) + (bets.banker || 0);
+    const pp = p[0].rank === p[1].rank, bp = b[0].rank === b[1].rank;
+    if (pp) win += (bets.ppair || 0) * 12;
+    if (bp) win += (bets.bpair || 0) * 12;
     return { win, code, is6, bp, pp };
 }
 
-async function runDeal() {
-    if (!curUser) return;
-    const isSq = tables[curTable].isSq;
-    phase = 'DEALING'; askPreview = null;
-    const tr = document.getElementById('timer-ring'); tr.className = 'timer-ring dealing'; tr.innerText = '開牌';
+function startRound() {
+    phase = 'BETTING'; timeLeft = 15;
+    pCards = []; bCards = []; renderHands();
+    pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+    confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+    tables[curTable].bets = { ...confirmed }; tables[curTable].pend = { ...pending };
+    renderBetBadges(); updateActionBtn();
+    const ring = document.getElementById('timer-ring');
+    ring.className = 'timer-ring'; ring.innerText = timeLeft;
+    if (roundTimer) clearInterval(roundTimer);
+    roundTimer = setInterval(() => {
+        timeLeft--;
+        ring.innerText = timeLeft;
+        if (timeLeft <= 0) { clearInterval(roundTimer); runDealPhase(); }
+    }, 1000);
+}
 
-    await armDeliver('player', drawCard(isSq)); await armDeliver('banker', drawCard(isSq));
-    await armDeliver('player', drawCard(isSq)); await armDeliver('banker', drawCard(isSq));
-    if (isSq) await waitReveal();
+async function runDealPhase() {
+    phase = 'DEALING'; updateActionBtn();
+    const ring = document.getElementById('timer-ring');
+    ring.className = 'timer-ring dealing'; ring.innerText = '開牌中';
+    const isSq = sumObj(confirmed) > 0;
+    if (isSq) document.getElementById('sq-bar').style.display = 'grid';
 
+    await armDeliver('player', drawCard(isSq));
+    await armDeliver('banker', drawCard(isSq));
+    await armDeliver('player', drawCard(isSq));
+    await armDeliver('banker', drawCard(isSq));
+
+    if (isSq) { await sleep(3500); revealAll(); }
     let pS = calcScore(pCards), bS = calcScore(bCards);
+
     if (pS < 8 && bS < 8) {
-        let p3 = null;
-        if (pS <= 5) { const c = drawCard(isSq); p3 = c.val; await armDeliver('player', c); if (isSq) await waitReveal(); pS = calcScore(pCards); }
-        const bNeed = (p3 === null && bS <= 5) || (p3 !== null && (bS <= 2 || (bS === 3 && p3 !== 8) || (bS === 4 && p3 >= 2 && p3 <= 7) || (bS === 5 && p3 >= 4 && p3 <= 7) || (bS === 6 && (p3 === 6 || p3 === 7))));
-        if (bNeed) { await armDeliver('banker', drawCard(isSq)); if (isSq) await waitReveal(); }
+        let p3 = -1;
+        if (pS <= 5) {
+            const c = drawCard(isSq); await armDeliver('player', c); p3 = c.val; pS = calcScore(pCards);
+            if (isSq) { await sleep(2000); revealAll(); }
+        }
+        if (needBankerDraw(bS, p3)) {
+            await armDeliver('banker', drawCard(isSq));
+            if (isSq) { await sleep(2000); revealAll(); }
+        }
         bS = calcScore(bCards);
     }
 
-    let totalBet = sumObj(confirmed);
-    let win = 0, code = 'T', resTxt = '和局', is6 = false;
+    let totalBet = sumObj(confirmed), win = 0, code = 'T', resTxt = '和局', is6 = false;
     if (pS > bS) { code = 'P'; resTxt = '閒贏'; win += confirmed.player * 2; }
     else if (bS > pS) {
         code = 'B'; resTxt = '莊贏';
         if (bS === 6) {
             is6 = true; win += confirmed.banker * (isNoCommission ? 1.5 : 1.95);
             const o = bCards.length === 2 ? 12 : 20; resTxt = `莊6點勝 / 幸運6(1:${o})`; win += confirmed.s6 * (o + 1);
-        } else { win += confirmed.banker * (isNoCommission ? 2 : 1.95); }
-    } else { win += confirmed.tie * 9 + confirmed.player + confirmed.banker; }
+        } else win += confirmed.banker * (isNoCommission ? 2 : 1.95);
+    } else win += confirmed.tie * 9 + confirmed.player + confirmed.banker;
 
     const pp = pCards[0].rank === pCards[1].rank, bp = bCards[0].rank === bCards[1].rank;
     if (pp) win += confirmed.ppair * 12;
     if (bp) win += confirmed.bpair * 12;
-
+    lastBet = { ...confirmed };
     tables[curTable].history.push({ res: code, is6, bp, pp });
 
     tables.forEach((t, idx) => {
@@ -1313,8 +825,7 @@ async function runDeal() {
         const sim = settleOneHand(t.bets, t.noComm);
         t.history.push({ res: sim.code, is6: sim.is6, bp: sim.bp, pp: sim.pp });
         if (mBet > 0) {
-            totalBet += mBet;
-            win += sim.win;
+            totalBet += mBet; win += sim.win;
             t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
         }
     });
@@ -1335,12 +846,19 @@ async function runDeal() {
     renderAllRoads();
     if (document.getElementById('multitable-modal').style.display === 'flex') renderMultiList();
 
-    showBigResult(pS, bS, code, resTxt, win);
+    document.getElementById('res-p-score').innerText = pS;
+    document.getElementById('res-b-score').innerText = bS;
+    document.getElementById('res-p-cards').innerHTML = pCards.map(c => `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
+    document.getElementById('res-b-cards').innerHTML = bCards.map(c => `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
+    document.getElementById('res-win-banner').innerText = resTxt;
+    document.getElementById('res-win-money').innerText = `贏得 +${Math.floor(win)} 分`;
+    document.getElementById('big-result-modal').style.display = 'flex';
     await sleep(3200);
     document.getElementById('big-result-modal').style.display = 'none';
     if (curUser) startRound();
 }
-`
+
+syncFromCloud();
 </script>
 </body>
 </html>
