@@ -1016,7 +1016,91 @@ function openGoodRoads() {
             </div>
             <div class="gr-body">
                 <div class="gr-mini-road" onclick="enterRoom(${idx})">${gridHtml}</div>
-                <div class="gr-bet-btns">
+                                <div class="gr-bet-btns">
+                    <button class="gr-b-btn" style="color:#38bdf8;" onclick="quickBetFromGoodRoad(${idx}, 'player')">闲<span style="font-size:0.65rem;color:#94a3b8;">+${selectedChip}</span></button>
+                    <button class="gr-b-btn" style="color:#f87171;" onclick="quickBetFromGoodRoad(${idx}, 'banker')">庄<span style="font-size:0.65rem;color:#94a3b8;">+${selectedChip}</span></button>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+    document.getElementById('goodroad-modal').style.display = 'flex';
+}
+function quickBetFromGoodRoad(idx, side) {
+    document.getElementById('goodroad-modal').style.display = 'none';
+    enterRoom(idx);
+    setTimeout(() => { stageBet(side); }, 100);
+}
+
+function sumObj(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
+
+function pickChip(val, el) {
+    selectedChip = val;
+    document.querySelectorAll('.dg-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    playSoftNote(1100, 0.08, 0.05, 'triangle');
+}
+
+function stageBet(type) {
+    if (phase !== 'BETTING' || !curUser) return;
+    const lim = LIMITS[type];
+    const used = confirmed[type] + pending[type];
+    const room = lim.max - used;
+    if (room <= 0) { alert(`${lim.name}已達限紅封頂 ${lim.max}`); return; }
+    const avail = Math.floor(db[curUser].balance - sumObj(pending));
+    if (avail <= 0) { alert('總分不足！請找管理員補分'); return; }
+    const actualAdd = Math.min(selectedChip, avail, room);
+    pending[type] += actualAdd;
+    playSoftNote(880, 0.09, 0.06, 'sine');
+    updateUI();
+}
+
+function confirmBet() {
+    if (phase !== 'BETTING' || sumObj(pending) === 0) return;
+    db[curUser].balance -= sumObj(pending);
+    for (const k in pending) { confirmed[k] += pending[k]; pending[k] = 0; }
+    tables[curTable].bets = { ...confirmed };
+    lastBets = { ...confirmed };
+    saveDB(); updateUI();
+    playSoftNote(1320, 0.12, 0.06, 'sine');
+}
+
+function repeatBet() {
+    if (phase !== 'BETTING' || sumObj(lastBets) === 0) return;
+    for (const k in lastBets) {
+        if (lastBets[k] > 0) {
+            const avail = Math.floor(db[curUser].balance - sumObj(pending));
+            const room = LIMITS[k].max - (confirmed[k] + pending[k]);
+            const add = Math.min(lastBets[k], avail, room);
+            if (add > 0) pending[k] += add;
+        }
+    }
+    updateUI();
+}
+
+function cancelOrDeal() {
+    if (phase !== 'BETTING') return;
+    if (sumObj(pending) > 0) {
+        pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+        updateUI();
+    } else {
+        clearInterval(timerId);
+        runDeal();
+    }
+}
+
+function updateUI() {
+    if (!curUser) return;
+    document.getElementById('led-bal').innerText = Math.floor(db[curUser].balance - sumObj(pending));
+    document.getElementById('led-bet').innerText = sumObj(confirmed) + sumObj(pending);
+    for (const k in confirmed) {
+        let html = '';
+        if (confirmed[k] > 0) html += `<div class="chip-badge badge-lock">✔${confirmed[k]}</div>`;
+        if (pending[k] > 0) html += `<div class="chip-badge badge-pend">+${pending[k]}?</div>`;
+        document.getElementById('bet-' + k).innerHTML = html;
+    }
+    document.getElementById('red-action-btn').innerText = sumObj(pending) > 0 ? '✖取消' : '⚡開牌';
+}
+
 function startRound() {
     if (!curUser) return;
     phase = 'BETTING'; timeLeft = 15; pCards = new Array(); bCards = new Array(); askPreview = null;
