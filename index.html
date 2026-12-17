@@ -379,6 +379,13 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 <div class="winner-banner win-B" id="res-win-banner">莊贏</div>
 <div class="win-amount-box" id="res-win-money">贏得 +0 分</div>
 </div>
+    <script>
+window.onerror = function(msg, url, line) {
+    alert('抓到語法錯誤在第 ' + line + ' 行：' + msg);
+};
+</script>
+<script>
+
 <script>
     window.onerror = function(msg, url, line, col) {
     alert('抓到錯誤在第 ' + line + ' 行：' + msg);
