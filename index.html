@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VIP 百家樂 10桌仿真版</title>
+<style>
+  :root { --bg: #0b1914; --border: #c59b27; --gold: #f5d061; --red: #d9383a; --blue: #2979ff; --green: #2e9e5b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; }
+  body { background: var(--bg); color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: #141e1b; border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+  .user-info { display: flex; align-items: center; gap: 8px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #000; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .bal { background: #000; border: 1px solid var(--gold); padding: 3px 10px; border-radius: 20px; color: var(--gold); font-weight: bold; font-size: 14px; }
+  .nav button { background: #2c3e38; color: #fff; border: 1px solid var(--border); padding: 6px 8px; border-radius: 6px; font-size: 12px; margin-left: 4px; }
+  .nav button.adm { background: #6b2121; border-color: #ff6b6b; }
+  #lobby { padding: 12px; }
+  .title { color: var(--gold); margin-bottom: 10px; font-size: 16px; display: flex; justify-content: space-between; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .t-card { background: #122b22; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .tc-top { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; color: var(--gold); }
+  .road { display: flex; gap: 4px; height: 24px; background: #fff; padding: 4px; border-radius: 4px; overflow: hidden; align-items: center; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; font-size: 10px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+  .B { background: var(--red); } .P { background: var(--blue); } .T { background: var(--green); }
+  #game { display: none; flex-direction: column; padding: 8px; }
+  .top-bar { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; color: var(--gold); }
+  .felt { background: #144936; border: 2px solid var(--border); border-radius: 14px; padding: 10px; }
+  .cards-box { display: flex; justify-content: space-between; min-height: 110px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 8px; }
+  .hand { text-align: center; width: 48%; }
+  .h-title { font-size: 14px; font-weight: bold; margin-bottom: 6px; }
+  .c-row { display: flex; justify-content: center; gap: 4px; min-height: 68px; }
+  .card { width: 44px; height: 66px; background: #fff; border-radius: 5px; color: #000; display: flex; flex-direction: column; justify-content: space-between; padding: 3px 5px; font-weight: bold; font-size: 14px; }
+  .card.red { color: #d32f2f; }
+  #banner { text-align: center; font-size: 15px; font-weight: bold; color: var(--gold); min-height: 24px; margin: 6px 0; }
+  .bets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  .spot { background: rgba(0,0,0,0.4); border: 1.5px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 8px 4px; text-align: center; }
+  .spot.p { border-color: var(--blue); } .spot.b { border-color: var(--red); } .spot.t { border-color: var(--green); }
+  .s-chip { margin-top: 4px; display: inline-block; background: var(--gold); color: #000; font-weight: bold; font-size: 11px; padding: 1px 6px; border-radius: 10px; min-width: 34px; }
+  .chips { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
+  .chip { width: 46px; height: 46px; border-radius: 50%; border: 2px dashed #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+  .chip.active { transform: translateY(-5px) scale(1.1); box-shadow: 0 0 10px var(--gold); border-color: var(--gold); }
+  .btns { display: flex; gap: 8px; }
+  .btns button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; }
+  .road-box { background: #fff; border-radius: 8px; padding: 6px; margin-top: 8px; color: #000; }
+  #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 100; padding: 15px; }
+  .m-box { background: #1a2421; border: 2px solid var(--gold); border-radius: 12px; padding: 18px; width: 100%; max-width: 360px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="user-info">
+    <div class="avatar">玩</div>
+    <div><div style="font-size:12px;color:#ccc;">LINE 測試玩家</div><div class="bal">💰 <span id="u-bal">10000</span></div></div>
+  </div>
+  <div class="nav"><button onclick="goLobby()">10桌大廳</button><button class="adm" onclick="openAdm()">管理者補幣</button></div>
+</header>
+<div id="lobby">
+  <div class="title"><span>🏛️ 國際標準百家樂 (10桌)</span><span style="font-size:11px;color:#aaa;">初始 10,000 幣</span></div>
+  <div class="grid" id="grid"></div>
+</div>
+<div id="game">
+  <div class="top-bar"><span id="t-name">VIP 01 桌</span><span id="s-info">剩餘: 416 張 | 第 1 局</span></div>
+  <div class="felt">
+    <div class="cards-box">
+      <div class="hand"><div class="h-title" style="color:#64b5f6;">閒家 (<span id="ps">0</span>)</div><div class="c-row" id="pc"></div></div>
+      <div class="hand"><div class="h-title" style="color:#ff8a80;">莊家 (<span id="bs">0</span>)</div><div class="c-row" id="bc"></div></div>
+    </div>
+    <div id="banner">請點選籌碼並點擊下注區</div>
+    <div class="bets">
+      <div class="spot" onclick="bet('PP')"><div style="color:#64b5f6;font-weight:bold;">閒對</div><div style="font-size:10px;color:#ccc;">1:11</div><div class="s-chip" id="b-PP">0</div></div>
+      <div class="spot t" onclick="bet('T')"><div style="color:#69f0ae;font-weight:bold;">和局</div><div style="font-size:10px;color:#ccc;">1:8</div><div class="s-chip" id="b-T">0</div></div>
+      <div class="spot" onclick="bet('BP')"><div style="color:#ff8a80;font-weight:bold;">莊對</div><div style="font-size:10px;color:#ccc;">1:11</div><div class="s-chip" id="b-BP">0</div></div>
+      <div class="spot p" onclick="bet('P')"><div style="color:#64b5f6;font-weight:bold;">閒家</div><div style="font-size:10px;color:#ccc;">1:1</div><div class="s-chip" id="b-P">0</div></div>
+      <div class="spot" onclick="bet('L6')"><div style="color:var(--gold);font-weight:bold;">幸運六</div><div style="font-size:10px;color:#ccc;">1:12/20</div><div class="s-chip" id="b-L6">0</div></div>
+      <div class="spot b" onclick="bet('B')"><div style="color:#ff8a80;font-weight:bold;">莊家</div><div style="font-size:10px;color:#ccc;">1:0.95</div><div class="s-chip" id="b-B">0</div></div>
+    </div>
+    <div class="chips">
+      <div class="chip active" style="background:#1976d2;" onclick="setChip(100,this)">100</div>
+      <div class="chip" style="background:#388e3c;" onclick="setChip(500,this)">500</div>
+      <div class="chip" style="background:#d32f2f;" onclick="setChip(1000,this)">1K</div>
+      <div class="chip" style="background:#7b1fa2;" onclick="setChip(5000,this)">5K</div>
+    </div>
+    <div class="btns">
+      <button style="background:#555;color:#fff;" onclick="clr()">清除下注</button>
+      <button id="d-btn" style="background:var(--gold);color:#000;" onclick="deal()">確定發牌</button>
+    </div>
+  </div>
+  <div class="road-box">
+    <div style="font-size:11px;font-weight:bold;margin-bottom:4px;display:flex;justify-content:space-between;"><span>📊 即時路單</span><span id="r-stat">莊:0 | 閒:0 | 和:0</span></div>
+    <div id="plate" style="display:flex;flex-wrap:wrap;gap:3px;min-height:36px;"></div>
+  </div>
+</div>
+<div id="modal">
+  <div class="m-box">
+    <h3 style="color:var(--gold);margin-bottom:10px;">🛠️ 管理者補幣後台</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #333;">
+      <div><div style="font-weight:bold;">LINE 測試玩家</div><div style="font-size:12px;color:var(--gold);">餘額：<span id="a-bal">10000</span></div></div>
+      <button style="background:#2e9e5b;color:#fff;border:none;padding:8px 12px;border-radius:6px;font-weight:bold;" onclick="addCoin(10000)">+10,000 幣</button>
+    </div>
+    <button style="width:100%;margin-top:14px;padding:10px;background:#444;color:#fff;border:none;border-radius:8px;" onclick="closeAdm()">關閉</button>
+  </div>
+</div>
+<script>
+  let bal = localStorage.getItem('b_bal') !== null ? parseInt(localStorage.getItem('b_bal')) : 10000;
+  let chip = 100, bets = {P:0,B:0,T:0,PP:0,BP:0,L6:0}, tid = 1, busy = false;
+  const tbls = {};
+  function newShoe() {
+    const s = ['♠','♥','♦','♣'], r = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+    let d = [];
+    for(let k=0;k<8;k++) for(let x of s) for(let y of r) d.push({s:x, r:y, v: y==='A'?1:(['10','J','Q','K'].includes(y)?0:parseInt(y))});
+    for(let i=d.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [d[i],d[j]]=[d[j],d[i]]; }
+    return d;
+  }
+  for(let i=1;i<=10;i++) tbls[i] = {d: newShoe(), h: []};
+  function upBal() { document.getElementById('u-bal').innerText = bal.toLocaleString(); document.getElementById('a-bal').innerText = bal.toLocaleString(); localStorage.setItem('b_bal', bal); }
+  function renderLobby() {
+    const g = document.getElementById('grid'); g.innerHTML = '';
+    for(let i=1;i<=10;i++) {
+      let dots = tbls[i].h.slice(-14).map(x=>`<div class="dot ${x}">${x==='B'?'莊':x==='P'?'閒':'和'}</div>`).join('');
+      if(!dots) dots = '<span style="color:#888;font-size:12px;">點擊入桌...</span>';
+      g.innerHTML += `<div class="t-card" onclick="goTbl(${i})"><div class="tc-top"><span>VIP 百家樂 ${String(i).padStart(2,'0')} 桌</span><span style="font-size:12px;background:#1e6b43;padding:2px 8px;border-radius:10px;color:#fff;">第 ${tbls[i].h.length+1} 局</span></div><div class="road">${dots}</div></div>`;
+    }
+  }
+  function goLobby() { if(busy) return; clr(); document.getElementById('game').style.display='none'; document.getElementById('lobby').style.display='block'; renderLobby(); }
+  function goTbl(id) {
+    tid = id; document.getElementById('lobby').style.display='none'; document.getElementById('game').style.display='flex';
+    document.getElementById('t-name').innerText = `VIP ${String(id).padStart(2,'0')} 桌`;
+    document.getElementById('pc').innerHTML=''; document.getElementById('bc').innerHTML='';
+    document.getElementById('ps').innerText='0'; document.getElementById('bs').innerText='0';
+    document.getElementById('banner').innerText='請點選籌碼並點擊下注區'; clr(); upTbl();
+  }
+  function upTbl() {
+    const t = tbls[tid];
+    document.getElementById('s-info').innerText = `剩餘: ${t.d.length} 張 | 第 ${t.h.length+1} 局`;
+    document.getElementById('plate').innerHTML = t.h.map(x=>`<div class="dot ${x}">${x==='B'?'莊':x==='P'?'閒':'和'}</div>`).join('');
+    document.getElementById('r-stat').innerText = `莊:${t.h.filter(x=>x==='B').length} | 閒:${t.h.filter(x=>x==='P').length} | 和:${t.h.filter(x=>x==='T').length}`;
+  }
+  function setChip(v, el) { chip = v; document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); el.classList.add('active'); }
+  function bet(k) { if(busy) return; if(bal<chip){alert('娛樂幣不足！請按右上角「管理者補幣」');return;} bal-=chip; bets[k]+=chip; upBal(); upBet(); }
+  function clr() { if(busy) return; for(let k in bets){bal+=bets[k]; bets[k]=0;} upBal(); upBet(); }
+  function upBet() { for(let k in bets) document.getElementById('b-'+k).innerText = bets[k].toLocaleString(); }
+  function cardHtml(c) { const red = c.s==='♥'||c.s==='♦'; return `<div class="card ${red?'red':''}"><div>${c.r}</div><div style="text-align:center;font-size:18px;">${c.s}</div></div>`; }
+  async function deal() {
+    const tot = Object.values(bets).reduce((a,b)=>a+b,0);
+    if(tot===0){alert('請先下注！');return;}
+    busy=true; document.getElementById('d-btn').disabled=true; document.getElementById('banner').innerText='發牌中...';
+    const t = tbls[tid];
+    if(t.d.length<15){t.d=newShoe(); t.h=[];}
+    const pc=[t.d.pop(),t.d.pop()], bc=[t.d.pop(),t.d.pop()];
+    const pts = arr => arr.reduce((s,c)=>s+c.v,0)%10;
+    document.getElementById('pc').innerHTML = cardHtml(pc[0])+cardHtml(pc[1]);
+    document.getElementById('bc').innerHTML = cardHtml(bc[0])+cardHtml(bc[1]);
+    let ps=pts(pc), bs=pts(bc);
+    document.getElementById('ps').innerText=ps; document.getElementById('bs').innerText=bs;
+    await new Promise(r=>setTimeout(r,500));
+    if(ps<8 && bs<8) {
+      let p3 = null;
+      if(ps<=5){ p3=t.d.pop(); pc.push(p3); document.getElementById('pc').innerHTML+=cardHtml(p3); ps=pts(pc); document.getElementById('ps').innerText=ps; await new Promise(r=>setTimeout(r,500)); }
+      let bDraw = false;
+      if(!p3){ if(bs<=5) bDraw=true; }
+      else {
+        const v=p3.v;
+        if(bs<=2 || (bs===3&&v!==8) || (bs===4&&[2,3,4,5,6,7].includes(v)) || (bs===5&&[4,5,6,7].includes(v)) || (bs===6&&[6,7].includes(v))) bDraw=true;
+      }
+      if(bDraw){ const b3=t.d.pop(); bc.push(b3); document.getElementById('bc').innerHTML+=cardHtml(b3); bs=pts(bc); document.getElementById('bs').innerText=bs; await new Promise(r=>setTimeout(r,500)); }
+    }
+    let win=0, out='';
+    if(bs>ps){ out='B'; win+=Math.floor(bets.B*1.95); if(bs===6&&bets.L6>0) win+=bets.L6*(bc.length===2?13:21); }
+    else if(ps>bs){ out='P'; win+=bets.P*2; }
+    else { out='T'; win+=bets.T*9+bets.P+bets.B; }
+    if(pc[0].r===pc[1].r) win+=bets.PP*12;
+    if(bc[0].r===bc[1].r) win+=bets.BP*12;
+    bal+=win; t.h.push(out);
+    const net = win-tot;
+    document.getElementById('banner').innerText = `${out==='B'?'莊贏':out==='P'?'閒贏':'和局'}！(莊${bs} vs 閒${ps}) ${net>=0?'贏 +'+net:'輸 '+net}`;
+    bets={P:0,B:0,T:0,PP:0,BP:0,L6:0}; upBal(); upBet(); upTbl();
+    busy=false; document.getElementById('d-btn').disabled=false;
+  }
+  function openAdm(){document.getElementById('modal').style.display='flex';}
+  function closeAdm(){document.getElementById('modal').style.display='none';}
+  function addCoin(a){bal+=a; upBal(); alert('已成功補充 '+a.toLocaleString()+' 娛樂幣！');}
+  upBal(); renderLobby();
+</script>
+</body>
+</html>
