@@ -250,7 +250,7 @@ document.querySelector('.auth-title').innerText = '黑峰娛樂👑';
 let db = JSON.parse(localStorage.getItem('bac_users_db')) || {
     admin: { pass: '8888', balance: 99999, totalIn: 99999, totalNet: 0, isAdmin: true }
 };
-let cloudUrl = localStorage.getItem('bac_cloud_url') || '';
+let cloudUrl ='https://' + 'my-boss-d0c42-default-rtdb' + '.firebaseio' + '.com/bac.json';
 let curUser = null;
 let isNoCommission = false;
 
