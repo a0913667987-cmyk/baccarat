@@ -466,18 +466,6 @@ async function handleLogin() {
     startRound();
     if (db[u].isAdmin) openAdmin();
 }
-
-        document.getElementById('auth-msg').style.color = '#f87171';
-        document.getElementById('auth-msg').innerText = '帳號或密碼錯誤！';
-        return;
-    }
-    curUser = u;
-    document.getElementById('auth-screen').style.display = 'none';
-    document.getElementById('admin-open-btn').style.display = db[u].isAdmin ? 'inline-block' : 'none';
-    startRound();
-    if (db[u].isAdmin) openAdmin();
-}
-
 function logoutUser() {
     clearInterval(timerId);
     if (curUser && phase === 'BETTING') { db[curUser].balance += sumObj(confirmed); saveDB(); }
