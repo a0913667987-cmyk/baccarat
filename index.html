@@ -673,6 +673,234 @@ async function adminTopup(u) {
     renderAdminList();
     updateUI();
 }
+    const ROOMS = ['如意廳 (EB01)', '發財廳 (EB02)', '至尊廳 (EB03)', '皇冠廳 (EB04)', '尊爵廳 (EB05)', '金殿廳 (EB06)', '龍騰廳 (EB07)', '鳳舞廳 (EB08)', '鴻運廳 (EB09)', '巔峰廳 (EB10)'];
+const LIMITS = { player: 5000, banker: 5000, tie: 5000, ppair: 500, bpair: 500, s6: 500 };
+let tables = [], curTable = 0, selectedChip = 100, phase = 'BETTING', timeLeft = 15, roundTimer = null;
+let pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+let confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+let lastBet = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+let pCards = [], bCards = [], bgmOn = false, audioCtx = null;
+
+function sumObj(o) { return Object.values(o || {}).reduce((a, b) => a + b, 0); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function playSoftNote(freq, dur = 0.08, vol = 0.06, type = 'sine') {
+    if (!bgmOn) return;
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq;
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+}
+
+function toggleBGM() {
+    bgmOn = !bgmOn;
+    const btn = document.getElementById('bgm-btn');
+    btn.innerText = bgmOn ? '音效開' : '音樂';
+    btn.style.color = bgmOn ? '#4ade80' : '#cbd5e1';
+    if (bgmOn) playSoftNote(520, 0.12);
+}
+
+function initTables() {
+    if (tables.length === 0) {
+        for (let i = 0; i < 10; i++) {
+            let hist = [];
+            for (let r = 0; r < 14 + (i % 8); r++) {
+                const sim = settleOneHand({}, false);
+                hist.push({ res: sim.code, is6: sim.is6, bp: sim.bp, pp: sim.pp });
+            }
+            tables.push({
+                id: i, name: ROOMS[i], history: hist, noComm: false,
+                bets: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 },
+                pend: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 }
+            });
+        }
+    }
+    enterTable(0);
+    startRound();
+}
+
+function enterTable(idx) {
+    curTable = idx;
+    const t = tables[curTable];
+    document.getElementById('room-name-badge').innerText = t.name;
+    isNoCommission = t.noComm;
+    document.getElementById('nocomm-pill').className = isNoCommission ? 'sw-pill on' : 'sw-pill';
+    document.getElementById('banker-odds-lbl').innerText = isNoCommission ? '1:1 (6點0.5)' : '1:0.95';
+    confirmed = { ...t.bets };
+    pending = { ...t.pend };
+    document.getElementById('lobby-modal').style.display = 'none';
+    document.getElementById('multitable-modal').style.display = 'none';
+    renderBetBadges();
+    renderAllRoads();
+}
+
+function pickChip(val, el) {
+    selectedChip = val;
+    document.querySelectorAll('.dg-chip').forEach(c => c.classList.remove('active'));
+    if (el) el.classList.add('active');
+    playSoftNote(740, 0.05);
+}
+
+function stageBet(spot) {
+    if (phase !== 'BETTING' || !curUser) return;
+    const afterSpot = (confirmed[spot] || 0) + (pending[spot] || 0) + selectedChip;
+    if (afterSpot > LIMITS[spot]) { alert(`單注上限：莊閒和 5000、對子/幸運6 500！`); return; }
+    if (db[curUser].balance < sumObj(pending) + selectedChip) { alert('餘額不足，請洽管理員補分！'); return; }
+    pending[spot] += selectedChip;
+    tables[curTable].pend[spot] = pending[spot];
+    playSoftNote(880, 0.06);
+    renderBetBadges();
+    updateActionBtn();
+}
+
+function confirmBet() {
+    if (phase !== 'BETTING') return;
+    const add = sumObj(pending);
+    if (add <= 0) return;
+    if (db[curUser].balance < add) { alert('餘額不足！'); return; }
+    db[curUser].balance = Math.round((db[curUser].balance - add) * 100) / 100;
+    for (const k in pending) {
+        confirmed[k] += pending[k];
+        tables[curTable].bets[k] = confirmed[k];
+        pending[k] = 0; tables[curTable].pend[k] = 0;
+    }
+    saveDB(); updateUI(); renderBetBadges(); updateActionBtn();
+    playSoftNote(1180, 0.1);
+}
+
+function repeatBet() {
+    if (phase !== 'BETTING') return;
+    const add = sumObj(lastBet);
+    if (add <= 0) return;
+    if (db[curUser].balance < sumObj(pending) + add) { alert('餘額不足以續押！'); return; }
+    for (const k in lastBet) {
+        if ((confirmed[k] || 0) + (pending[k] || 0) + lastBet[k] <= LIMITS[k]) {
+            pending[k] += lastBet[k];
+            tables[curTable].pend[k] = pending[k];
+        }
+    }
+    renderBetBadges(); updateActionBtn();
+}
+
+function cancelOrDeal() {
+    if (phase !== 'BETTING') return;
+    if (sumObj(pending) > 0) {
+        pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+        tables[curTable].pend = { ...pending };
+        renderBetBadges(); updateActionBtn();
+    } else {
+        timeLeft = 1;
+    }
+}
+
+function updateActionBtn() {
+    const btn = document.getElementById('red-action-btn');
+    if (phase !== 'BETTING') btn.innerText = '開牌中';
+    else btn.innerText = sumObj(pending) > 0 ? '✖取消' : '⚡開牌';
+}
+
+function renderBetBadges() {
+    ['ppair', 's6', 'bpair', 'player', 'tie', 'banker'].forEach(s => {
+        const el = document.getElementById('bet-' + s);
+        const c = confirmed[s] || 0, p = pending[s] || 0;
+        if (c > 0 && p > 0) el.innerHTML = `<span class="chip-badge badge-lock">${c}</span> <span class="chip-badge badge-pend">+${p}</span>`;
+        else if (c > 0) el.innerHTML = `<span class="chip-badge badge-lock">${c}</span>`;
+        else if (p > 0) el.innerHTML = `<span class="chip-badge badge-pend">+${p}</span>`;
+        else el.innerHTML = '';
+    });
+    document.getElementById('led-bet').innerText = sumObj(confirmed) + sumObj(pending);
+}
+
+function getBigRoadCols(hist) {
+    let cols = [], cur = null;
+    hist.forEach(r => {
+        if (r.res === 'T') {
+            if (cur && cur.length > 0) cur[cur.length - 1].ties++;
+            return;
+        }
+        if (!cur || cur[0].res !== r.res) { cur = [{ res: r.res, ties: 0 }]; cols.push(cur); }
+        else cur.push({ res: r.res, ties: 0 });
+    });
+    return cols;
+}
+
+function getDerivedRoad(cols, off) {
+    let list = [];
+    for (let c = off; c < cols.length; c++) {
+        for (let r = 0; r < cols[c].length; r++) {
+            if (c === off && r === 0) continue;
+            if (r === 0) list.push(cols[c - 1].length === cols[c - 1 - off].length ? 'B' : 'P');
+            else {
+                const prevLen = cols[c - off].length;
+                list.push(r < prevLen ? 'B' : (r === prevLen ? 'P' : 'B'));
+            }
+        }
+    }
+    return list;
+}
+
+function renderAllRoads(askSide = null) {
+    const raw = tables[curTable].history;
+    const hist = askSide ? [...raw, { res: askSide, is6: false, bp: false, pp: false, ask: true }] : raw;
+    let cB = 0, cP = 0, cT = 0, cBP = 0, cPP = 0;
+    raw.forEach(r => {
+        if (r.res === 'B') cB++; else if (r.res === 'P') cP++; else cT++;
+        if (r.bp) cBP++; if (r.pp) cPP++;
+    });
+    document.getElementById('cnt-B').innerText = cB;
+    document.getElementById('cnt-P').innerText = cP;
+    document.getElementById('cnt-T').innerText = cT;
+    document.getElementById('cnt-BP').innerText = cBP;
+    document.getElementById('cnt-PP').innerText = cPP;
+    document.getElementById('cnt-ALL').innerText = raw.length;
+
+    const bead = document.getElementById('bead-road');
+    bead.innerHTML = '';
+    const bSlice = hist.slice(-36);
+    for (let i = 0; i < 36; i++) {
+        const c = Math.floor(i / 6), r = i % 6, it = bSlice[i];
+        let h = '';
+        if (it) {
+            const lbl = it.res === 'B' ? '庄' : (it.res === 'P' ? '闲' : '和');
+            h = `<div class="bead-dot bg-${it.res} ${it.ask ? 'ask-blink' : ''}">${lbl}${it.bp ? '<span class="dot-bp"></span>' : ''}${it.pp ? '<span class="dot-pp"></span>' : ''}</div>`;
+        }
+        bead.innerHTML += `<div class="r-cell" style="grid-column:${c+1};grid-row:${r+1};">${h}</div>`;
+    }
+
+    const big = document.getElementById('big-road');
+    big.innerHTML = '';
+    const cols = getBigRoadCols(hist);
+    const sCols = cols.slice(-18);
+    for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 18; c++) {
+            const cell = sCols[c] && sCols[c][r];
+            const isAsk = askSide && c === sCols.length - 1 && cell && r === sCols[c].length - 1;
+            big.innerHTML += `<div class="r-cell">${cell ? `<div class="big-hollow-${cell.res} ${isAsk ? 'ask-blink' : ''}"></div>${cell.ties > 0 ? '<div class="tie-slash"></div>' : ''}` : ''}</div>`;
+        }
+    }
+
+    const drawSub = (id, arr, maxC, pfx) => {
+        const el = document.getElementById(id);
+        el.innerHTML = '';
+        const sl = arr.slice(-(maxC * 3));
+        for (let i = 0; i < maxC * 3; i++) {
+            const c = Math.floor(i / 3), r = i % 3, v = sl[i];
+            const isAsk = askSide && i === sl.length - 1;
+            el.innerHTML += `<div class="r-cell" style="grid-column:${c+1};grid-row:${r+1};">${v ? `<div class="${pfx}-${v} ${isAsk ? 'ask-blink' : ''}"></div>` : ''}</div>`;
+        }
+    };
+    drawSub('eye-road', getDerivedRoad(cols, 1), 28, 'eye');
+    drawSub('small-road', getDerivedRoad(cols, 2), 14, 'sm');
+    drawSub('cockroach-road', getDerivedRoad(cols, 3), 14, 'ck');
+}
+
+function askRoad(side) { renderAllRoads(side); setTimeout(() => renderAllRoads(null), 2200); }
+
 function openLobby() {
     document.getElementById('lobby-modal').style.display = 'flex';
     document.getElementById('lobby-grid').innerHTML = tables.map((t, i) => {
