@@ -73,15 +73,15 @@
   .push-btns button { flex: 1; padding: 9px; border: none; border-radius: 20px; font-weight: 900; font-size: 13px; box-shadow: 0 3px 0 #000; }
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); justify-content: center; align-items: center; z-index: 99; padding: 12px; }
   .m-card { background: #14211d; border: 2px solid var(--gold); border-radius: 12px; padding: 14px; width: 100%; max-width: 400px; max-height: 85vh; overflow-y: auto; }
-  .u-row { border-bottom: 1px solid #2c3e38; padding: 8px 0; }
-  .u-ops { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
-  .u-ops button { flex: 1; padding: 6px 3px; border: none; border-radius: 5px; font-weight: bold; font-size: 11px; color: #fff; background: #2e7d32; min-width: 46px; }
+  .u-row { border-bottom: 1px solid #2c3e38; padding: 10px 0; }
+  .u-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
+  .u-ops button { padding: 6px 4px; border: none; border-radius: 5px; font-weight: bold; font-size: 11px; color: #fff; background: #2e7d32; }
   .u-ops button.rst { background: #c62828; }
+  .u-ops button.clr-w { background: #455a64; }
+  .custom-add-row { display: flex; gap: 6px; margin-top: 6px; }
+  .custom-add-row input { flex: 1; background: #000; border: 1px solid var(--gold); border-radius: 5px; color: var(--gold); padding: 6px 8px; font-size: 13px; font-weight: bold; user-select: text; -webkit-user-select: text; }
+  .custom-add-row button { background: #e65100; color: #fff; border: none; border-radius: 5px; padding: 6px 12px; font-weight: bold; font-size: 12px; }
   .c-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-  .c-opt { padding: 10px; border: 1px solid #555; border-radius: 8px; text-align: center; font-weight: bold; background: #222; }
-  .c-opt.sel { border-color: var(--gold); background: #3d3210; color: var(--gold); }
-</style>
-</head>
 <body>
 <div id="loading" style="position:fixed;inset:0;background:#07140e;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:200;">
   <div style="color:var(--gold);font-size:17px;font-weight:bold;margin-bottom:6px;">機械手臂機台連線中...</div>
@@ -133,7 +133,7 @@
     </div>
   </div>
 </div>
-<div id="admin-modal" class="modal"><div class="m-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="color:var(--gold);font-size:15px;">🛠️ 總管理者點數後台</h3><button onclick="closeAdmin()" style="background:#444;color:#fff;border:none;padding:4px 10px;border-radius:6px;">關閉</button></div><div id="admin-users-list">載入中...</div></div></div>
+<div id="admin-modal" class="modal"><div class="m-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h3 style="color:var(--gold);font-size:15px;">🛠️ 總管理者帳務與輸贏後台</h3><button onclick="closeAdmin()" style="background:#444;color:#fff;border:none;padding:4px 10px;border-radius:6px;">關閉</button></div><div id="admin-summary" style="background:#0b1411;border:1px solid #b8860b;border-radius:8px;padding:8px;margin-bottom:8px;font-size:12px;"></div><div id="admin-users-list">載入中...</div></div></div>
 <div id="chip-modal" class="modal"><div class="m-card"><h3 style="color:var(--gold);font-size:15px;">⚙️ 自訂 5 種陳列籌碼</h3><p style="font-size:11px;color:#aaa;margin-top:4px;">請點選剛好 5 個幣值（已選 <span id="sel-cnt">5</span> 個）：</p><div class="c-grid" id="chip-opt-grid"></div><button onclick="saveChipCfg()" style="width:100%;padding:10px;background:var(--gold);color:#000;border:none;border-radius:8px;font-weight:bold;">確定套用</button></div></div>
 <script>
   const LIFF_ID = "2013248545-aCRRPomP";
@@ -228,7 +228,7 @@
       const snap = await userRef.once('value');
       if (!snap.exists()) {
         const allSnap = await db.ref('users').once('value');
-        await userRef.set({ uid: me.uid, name: me.name, pic: me.pic, bal: 10000, isAdmin: !allSnap.exists() });
+        await userRef.set({ uid: me.uid, name: me.name, pic: me.pic, bal: 10000, netWin: 0, isAdmin: !allSnap.exists() });
       } else { await userRef.update({ name: me.name, pic: me.pic }); }
       userRef.on('value', s => {
         const d = s.val();
@@ -369,6 +369,8 @@
               if(h.pc[0].r === h.pc[1].r) pay += lockedBets.PP * 12;
               if(h.bc[0].r === h.bc[1].r) pay += lockedBets.BP * 12;
               if(pay > 0) db.ref('users/' + me.uid + '/bal').transaction(b => (b || 0) + pay);
+              const netProfit = pay - totLocked;
+              db.ref('users/' + me.uid + '/netWin').transaction(w => (w || 0) + netProfit);
               lockedBets = { P:0, B:0, T:0, PP:0, BP:0, L6:0 }; updateBetNums();
             }
           }
@@ -422,16 +424,32 @@
   function openAdmin() {
     document.getElementById('admin-modal').style.display = 'flex';
     db.ref('users').on('value', snap => {
-      const users = snap.val() || {}; let html = '';
+      const users = snap.val() || {}; let html = ''; let totalNetAll = 0; let totalBalAll = 0;
       Object.values(users).forEach(u => {
-        html += `<div class="u-row"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:6px;"><img src="${u.pic||''}" style="width:26px;height:26px;border-radius:50%;background:#333;"><span style="font-weight:bold;font-size:13px;">${u.name}</span></div><span style="color:var(--gold);font-weight:bold;font-size:13px;">💰 ${(u.bal||0).toLocaleString()}</span></div><div class="u-ops"><button onclick="modBal('${u.uid}',100)">+100</button><button onclick="modBal('${u.uid}',500)">+500</button><button onclick="modBal('${u.uid}',1000)">+1000</button><button onclick="modBal('${u.uid}',5000)">+5000</button><button class="rst" onclick="resetBal('${u.uid}','${u.name}')">收回總額</button></div></div>`;
+        const w = u.netWin || 0; const b = u.bal || 0;
+        totalNetAll += w; totalBalAll += b;
+        const wColor = w > 0 ? '#69f0ae' : (w < 0 ? '#ff5252' : '#ccc');
+        const wStr = w > 0 ? '+' + w.toLocaleString() : w.toLocaleString();
+        html += `<div class="u-row"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:6px;"><img src="${u.pic||''}" style="width:28px;height:28px;border-radius:50%;background:#333;"><span style="font-weight:bold;font-size:13px;">${u.name}</span></div><div style="text-align:right;"><div style="color:var(--gold);font-weight:bold;font-size:12px;">餘額: ${b.toLocaleString()}</div><div style="color:${wColor};font-weight:bold;font-size:12px;">總輸贏: ${wStr}</div></div></div><div class="u-ops"><button onclick="modBal('${u.uid}',100)">+100</button><button onclick="modBal('${u.uid}',500)">+500</button><button onclick="modBal('${u.uid}',1000)">+1000</button><button onclick="modBal('${u.uid}',5000)">+5000</button><button class="rst" onclick="resetBal('${u.uid}','${u.name}')">收回總額</button><button class="clr-w" onclick="resetWin('${u.uid}','${u.name}')">清零輸贏</button></div><div class="custom-add-row"><input type="number" id="inp-${u.uid}" min="0" max="99999" placeholder="輸入 0~99999 幣"><button onclick="customAddBal('${u.uid}','${u.name}')">指定入幣</button></div></div>`;
       });
+      const allWColor = totalNetAll > 0 ? '#69f0ae' : (totalNetAll < 0 ? '#ff5252' : '#fff');
+      document.getElementById('admin-summary').innerHTML = `<div style="display:flex;justify-content:space-between;"><span>全場總餘額：<b>${totalBalAll.toLocaleString()}</b></span><span>全場總輸贏：<b style="color:${allWColor};">${totalNetAll>0?'+'+totalNetAll.toLocaleString():totalNetAll.toLocaleString()}</b></span></div>`;
       document.getElementById('admin-users-list').innerHTML = html;
     });
   }
   function closeAdmin() { document.getElementById('admin-modal').style.display = 'none'; db.ref('users').off(); }
   function modBal(uid, add) { db.ref('users/' + uid + '/bal').transaction(b => (b || 0) + add); }
-  function resetBal(uid, name) { if(confirm(`確定收回「${name}」全部娛樂幣（歸零）嗎？`)) db.ref('users/' + uid + '/bal').set(0); }
+  function customAddBal(uid, name) {
+    const inp = document.getElementById('inp-' + uid);
+    const val = parseInt(inp.value, 10);
+    if (isNaN(val) || val < 0 || val > 99999) { alert('請輸入 0 到 99999 之間的整數金額！'); return; }
+    if (val === 0) return;
+    db.ref('users/' + uid + '/bal').transaction(b => (b || 0) + val);
+    inp.value = '';
+    alert(`已成功幫「${name}」入帳 +${val.toLocaleString()} 娛樂幣！`);
+  }
+  function resetBal(uid, name) { if(confirm(`確定收回「${name}」目前餘額（歸零）嗎？\n(註：歷史總輸贏紀錄會保留)`)) db.ref('users/' + uid + '/bal').set(0); }
+  function resetWin(uid, name) { if(confirm(`確定將「${name}」的總輸贏紀錄歸零重新計算嗎？`)) db.ref('users/' + uid + '/netWin').set(0); }
   initApp();
 </script>
 </body>
