@@ -641,38 +641,6 @@ async function openReport() {
     totEl.innerText = sumNet > 0 ? `+${sumNet.toFixed(2)}` : sumNet.toFixed(2);
     document.getElementById('report-modal').style.display = 'flex';
 }
-
-let audioCtx = null, bgmOn = false, bgmTimer = null, chordStep = 0;
-function toggleBGM() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    bgmOn = !bgmOn;
-    const btn = document.getElementById('bgm-btn');
-    if (bgmOn) {
-        btn.style.background = '#15803d'; btn.style.color = '#fff';
-        const chords = [[174.61, 220, 261.63, 329.63], [164.81, 196, 246.94, 293.66], [146.83, 174.61, 220, 261.63], [130.81, 164.81, 196, 246.94]];
-        const playBar = () => {
-            if (!bgmOn) return;
-            const c = chords[chordStep % chords.length];
-            playSoftNote(c[0] / 2, 1.8, 0.06, 'triangle');
-            c.forEach((f, idx) => setTimeout(() => playSoftNote(f, 1.5, 0.03, 'sine'), idx * 140));
-            chordStep++;
-        };
-        playBar(); bgmTimer = setInterval(playBar, 2000);
-    } else {
-        btn.style.background = '#1e293b'; btn.style.color = '#cbd5e1'; clearInterval(bgmTimer);
-    }
-}
-function playSoftNote(freq, dur, vol = 0.04, type = 'sine') {
-    if (!audioCtx || !bgmOn) return;
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.type = type; osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
-}
 setInterval(async () => { if (curUser && cloudUrl && phase === 'BETTING') { await syncFromCloud(); updateUI(); } }, 3000);
 
 let selectedChip = 100, curTable = 0, phase = 'BETTING', timeLeft = 15, timerId = null, askPreview = null;
