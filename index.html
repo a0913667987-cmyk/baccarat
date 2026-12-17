@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>百家五 - 機械手臂免傭與管理後台</title>
+<title>黑峰娛樂👑</title>
 <style>
 :root { --gold: #facc15; --blue: #2563eb; --red: #dc2626; --green: #16a34a; }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Microsoft JhengHei', sans-serif; user-select: none; }
@@ -23,9 +23,9 @@ body { background: #111; color: #fff; min-height: 100vh; display: flex; flex-dir
 .user-row { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
 .user-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.92rem; }
 .user-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #1e293b; padding: 6px; border-radius: 6px; font-size: 0.78rem; text-align: center; margin-bottom: 8px; }
-.topup-bar { display: flex; gap: 6px; }
-.topup-input { flex: 1; padding: 7px; border-radius: 6px; border: 1px solid var(--gold); background: #000; color: var(--gold); font-weight: bold; font-size: 0.95rem; user-select: text; }
-.topup-btn { background: #16a34a; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+.topup-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.topup-input { flex: 1; min-width: 110px; padding: 7px; border-radius: 6px; border: 1px solid var(--gold); background: #000; color: var(--gold); font-weight: bold; font-size: 0.95rem; user-select: text; }
+.topup-btn { background: #16a34a; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
 .cloud-box { background: #0f172a; border: 1px dashed #64748b; padding: 10px; border-radius: 8px; margin-top: 12px; font-size: 0.78rem; color: #cbd5e1; }
 .cabinet { width: 100%; max-width: 540px; background: linear-gradient(180deg, #2b1d0e, #1a1107); border: 3px solid #b45309; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
 .top-marquee { background: linear-gradient(90deg, #78350f, #d97706, #78350f); border-bottom: 2px solid var(--gold); padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: bold; gap: 4px; }
@@ -78,7 +78,175 @@ body { background: #111; color: #fff; min-height: 100vh; display: flex; flex-dir
 .round-bet { background: radial-gradient(circle at 30% 30%, #f59e0b, #b45309); border: 2px dashed #fff; border-radius: 14px; padding: 1px 7px; color: #fff; font-weight: bold; font-size: 0.75rem; box-shadow: 0 2px 4px rgba(0,0,0,0.7); }
 .is-pending { opacity: 0.88; outline: 1.5px dashed #fde047; outline-offset: 1px; }
 .led-panel { background: #1c1917; border-top: 3px solid #b45309; padding: 5px 8px; display: grid; grid-template-columns: 1.3fr 1fr 0.7fr 1.1fr; gap: 5px; align-items: center; }
+.led-box { background: #000; border: 1.5px solid #78350f; border-radius: 4px; padding: 2px 5px; text-align: right; }
+.led-label { font-size: 0.58rem; color: #a8a29e; text-align: left; }
+.led-val { font-family: monospace; font-size: 1rem; font-weight: bold; color: #facc15; }
+.status-box { background: #991b1b; border: 1.5px solid #fca5a5; border-radius: 4px; padding: 5px 2px; text-align: center; font-size: 0.78rem; font-weight: bold; color: #fff; }
+.status-box.betting { background: #15803d; border-color: #86efac; }
+.arcade-deck { background: linear-gradient(180deg, #292524, #0c0a09); padding: 8px 8px 10px; border-top: 2px solid #57534e; }
+.chip-rack { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 8px; }
+.chip-item { width: 42px; height: 42px; border-radius: 50%; border: 3px dashed #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.75rem; color: #fff; cursor: pointer; box-shadow: 0 3px 5px rgba(0,0,0,0.8); transition: transform 0.15s; flex-shrink: 0; }
+.c-5 { background: radial-gradient(circle, #0284c7, #0369a1); }
+.c-50 { background: radial-gradient(circle, #16a34a, #15803d); }
+.c-100 { background: radial-gradient(circle, #ea580c, #c2410c); }
+.c-500 { background: radial-gradient(circle, #9333ea, #6b21a8); }
+.c-1000 { background: radial-gradient(circle, #e11d48, #9f1239); }
+.plaque-chip { width: 74px; height: 42px; border-radius: 6px; background: linear-gradient(135deg, #dc2626 0%, #991b1b 50%, #7f1d1d 100%); border: 2.5px solid #facc15; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fde047; font-weight: 900; cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,0.9), inset 0 0 6px rgba(250,204,21,0.5); transition: transform 0.15s; flex-shrink: 0; }
+.plaque-top { font-size: 0.48rem; letter-spacing: 1px; color: #fef08a; border-bottom: 1px solid rgba(250,204,21,0.4); width: 85%; text-align: center; }
+.plaque-num { font-size: 0.92rem; line-height: 1.1; text-shadow: 1px 1px 2px #000; }
+.chip-selected { transform: translateY(-5px) scale(1.08); box-shadow: 0 0 12px #fde047; border-style: solid; border-color: #fde047; }
+.arcade-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.arc-btn { height: 38px; border-radius: 8px; border: 2px solid #d6d3d1; font-weight: bold; font-size: 0.88rem; color: #fff; cursor: pointer; box-shadow: 0 3px 0 #44403c; }
+.arc-btn:active { transform: translateY(2px); }
+.btn-yellow { background: linear-gradient(180deg, #facc15, #ca8a04); color: #000; }
+.btn-green { background: linear-gradient(180deg, #22c55e, #15803d); }
+.btn-red { background: linear-gradient(180deg, #ef4444, #b91c1c); }
+#sq-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 999; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
+.sq-card-box { width: 190px; height: 275px; position: relative; margin: 16px 0; }
+</style>
+</head>
+<body>
+<div id="auth-screen">
+<div class="auth-box">
+<div class="auth-title">🎰 皇家機械手臂百家五</div>
+<div class="auth-sub">新註冊會員初始分數為 0，請洽管理員補分</div>
+<input id="inp-user" class="auth-input" type="text" placeholder="請輸入帳號 (管理員: admin)">
+<input id="inp-pass" class="auth-input" type="password" placeholder="請輸入密碼 (管理員: 8888)">
+<div class="auth-btns">
+<button class="btn-login" onclick="handleLogin()">會員登入</button>
+<button class="btn-reg" onclick="handleRegister()">註冊新帳號</button>
+</div>
+<div id="auth-msg"></div>
+</div>
+</div>
+<div id="admin-modal">
+<div class="admin-card">
+<div class="admin-head">
+<b style="color:var(--gold);font-size:1.1rem;">👑 管理者總帳與補分後台</b>
+<button class="mini-btn" style="background:#dc2626;border:none;padding:6px 12px;" onclick="closeAdmin()">返回遊戲</button>
+</div>
+<div id="admin-user-list"></div>
+<div class="cloud-box">
+<div style="font-weight:bold;color:#fde047;margin-bottom:4px;">🌐 跨手機即時同步設定（選填）</div>
+<div style="margin-bottom:6px;">貼上免費 Firebase Realtime Database 網址（結尾需為 .json）：</div>
+<div style="display:flex;gap:6px;">
+<input id="fb-url-inp" class="topup-input" style="font-size:0.75rem;" placeholder="https://firebaseio.com">
+<button class="topup-btn" style="background:#2563eb;" onclick="saveCloudUrl()">連線</button>
+</div>
+</div>
+</div>
+</div>
+<div class="cabinet">
+<div class="top-marquee">
+<span id="cur-user-badge">會員: -</span>
+<select id="table-switcher" class="table-select" onchange="switchTable(this.value)"></select>
+<div>
+<button id="comm-toggle-btn" class="comm-btn" onclick="toggleCommission()">傳統(0.95)</button>
+<button id="admin-open-btn" class="mini-btn" style="display:none;background:#16a34a;border-color:#fde047;" onclick="openAdmin()">⚙️後台</button>
+<button class="mini-btn" onclick="logoutUser()">登出</button>
+</div>
+</div>
+<div class="upper-board">
+<div class="odds-table">
+<div class="odds-row"><span>閒 / 莊</span><span id="top-banker-odds">1:1/0.95</span><span>50-5000</span></div>
+<div class="odds-row"><span>和局</span><span>1 : 8</span><span>6-625</span></div>
+<div class="odds-row"><span>莊對 / 閒對</span><span>1 : 11</span><span>5-500</span></div>
+<div class="odds-row"><span>幸運六點</span><span>1:12~20</span><span>5-250</span></div>
+<div id="msg-strip" style="color:#4ade80;font-weight:bold;text-align:center;font-size:0.65rem;padding-top:2px;">請點選籌碼下注並按✔確認</div>
+</div>
+<div id="road-grid" class="road-grid"></div>
+</div>
+<div class="table-felt">
+<div class="cards-stage">
+<div class="hand-zone">
+<div id="p-cards" class="hand-cards"></div>
+<div id="p-score" class="big-score score-p">0</div>
+</div>
+<div class="center-hub">
+<div class="hub-title">百家五</div>
+<div id="robot-arm" class="robot-arm arm-idle"><div class="robot-claw"></div></div>
+</div>
+<div class="hand-zone">
+<div id="b-cards" class="hand-cards"></div>
+<div id="b-score" class="big-score score-b">0</div>
+</div>
+</div>
+<div id="sq-bar">
+<button class="sq-b-btn" style="background:#2563eb;" onclick="revealSide('player')">直接開閒家</button>
+<button class="sq-b-btn" style="background:#dc2626;" onclick="revealSide('banker')">直接開莊家</button>
+<button class="sq-b-btn" style="background:#d97706;" onclick="revealAll()">全部亮牌</button>
+</div>
+<div class="bet-layout">
+<div class="bet-col">
+<div class="m-spot spot-ppair" onclick="stageBet('ppair')"><div class="sub-label" style="color:#93c5fd;">閒對子 (1:11)</div><div id="bet-ppair"></div></div>
+<div class="m-spot spot-player" onclick="stageBet('player')"><div class="big-kanji kanji-p">閒</div><div class="sub-label">1 : 1</div><div id="bet-player"></div></div>
+</div>
+<div class="bet-col">
+<div class="m-spot spot-tie" onclick="stageBet('tie')"><div class="sub-label">1 : 8</div><div style="font-size:1.3rem;font-weight:900;">和</div><div id="bet-tie"></div></div>
+<div class="m-spot spot-s6" onclick="stageBet('s6')"><div class="sub-label">幸運六點</div><div style="font-size:0.75rem;">1:12 / 1:20</div><div id="bet-s6"></div></div>
+</div>
+<div class="bet-col">
+<div class="m-spot spot-bpair" onclick="stageBet('bpair')"><div class="sub-label" style="color:#fca5a5;">莊對子 (1:11)</div><div id="bet-bpair"></div></div>
+<div class="m-spot spot-banker" onclick="stageBet('banker')"><div class="big-kanji kanji-b">莊</div><div class="sub-label" id="spot-banker-odds">1 : 0.95</div><div id="bet-banker"></div></div>
+</div>
+</div>
+</div>
+<div class="led-panel">
+<div class="led-box"><div class="led-label">總分 CREDITS</div><div id="led-bal" class="led-val">0</div></div>
+<div class="led-box"><div class="led-label">得分 WIN</div><div id="led-win" class="led-val">0</div></div>
+<div class="led-box"><div class="led-label">時間</div><div id="led-time" class="led-val" style="color:#ef4444;">15</div></div>
+<div id="led-status" class="status-box betting">下注中</div>
+</div>
+<div class="arcade-deck">
+<div class="chip-rack">
+<div class="chip-item c-5" onclick="pickChip(5, this)">5</div>
+<div class="chip-item c-50" onclick="pickChip(50, this)">50</div>
+<div class="chip-item c-100 chip-selected" onclick="pickChip(100, this)">100</div>
+<div class="chip-item c-500" onclick="pickChip(500, this)">500</div>
+<div class="chip-item c-1000" onclick="pickChip(1000, this)">1000</div>
+<div class="plaque-chip" onclick="pickChip(5000, this)">
+<span class="plaque-top">CASINO</span>
+<span class="plaque-num">5000</span>
+</div>
+</div>
+<div class="arcade-buttons">
+<button class="arc-btn btn-yellow" onclick="repeatBet()">續押上局</button>
+<button class="arc-btn btn-green" onclick="confirmBet()">✔ 確認下注</button>
+<button id="red-action-btn" class="arc-btn btn-red" onclick="cancelOrDeal()">✖ 取消下注</button>
+</div>
+</div>
+</div>
+<div id="sq-modal">
+<div id="sq-title" style="color:var(--gold);font-size:1.15rem;font-weight:bold;">VIP 全角咪牌</div>
+<div style="color:#cbd5e1;font-size:0.8rem;margin-top:4px;">手指按住牌背向任意方向滑動搓牌</div>
+<div class="sq-card-box">
+<div id="sq-face" class="sq-face"></div>
+<div id="sq-cover" class="sq-cover">按住滑動咪牌</div>
+</div>
+<div style="display:flex;gap:12px;">
+<button class="mini-btn" style="padding:8px 16px;font-size:0.9rem;" onclick="closeSq(false)">返回</button>
+<button class="mini-btn" style="padding:8px 16px;font-size:0.9rem;background:var(--gold);color:#000;border:none;font-weight:bold;" onclick="closeSq(true)">直接翻開</button>
+</div>
+</div>
+<div id="big-result-modal">
+<div class="vs-header">
+<div class="side-badge badge-p">閒</div>
+<div class="vs-score" id="res-p-score">0</div>
+<div class="vs-text">VS</div>
+<div class="vs-score" id="res-b-score">0</div>
+<div class="side-badge badge-b">莊</div>
+</div>
+<div class="compare-cards-wrap">
+<div class="compare-side" id="res-p-cards"></div>
+<div style="width:2px;height:75px;background:rgba(255,255,255,0.25);"></div>
+<div class="compare-side" id="res-b-cards"></div>
+</div>
+<div class="winner-banner win-B" id="res-win-banner">莊贏</div>
+<div class="win-amount-box" id="res-win-money">贏得 +0 分</div>
+</div>
 <script>
+document.querySelector('.auth-title').innerText = '黑峰娛樂👑';
+
 let db = JSON.parse(localStorage.getItem('bac_users_db')) || {
     admin: { pass: '8888', balance: 99999, totalIn: 99999, totalNet: 0, isAdmin: true }
 };
@@ -168,7 +336,6 @@ function logoutUser() {
     curUser = null;
     document.getElementById('auth-screen').style.display = 'flex';
 }
-
 async function openAdmin() {
     await syncFromCloud();
     document.getElementById('fb-url-inp').value = cloudUrl;
@@ -199,13 +366,15 @@ function renderAdminList() {
                 <span style="font-size:0.75rem;color:#94a3b8;">密碼: ${info.pass}</span>
             </div>
             <div class="user-stats">
-                <div>目前餘額<br><b style="color:#facc15;">${Math.floor(info.balance)}</b></div>
+                <div>戶頭餘額<br><b style="color:#facc15;">${Math.floor(info.balance)}</b></div>
                 <div>累計入款<br><b style="color:#38bdf8;">${info.totalIn}</b></div>
                 <div>總輸贏<br><b style="color:${netColor};">${net > 0 ? '+' + net : net}</b></div>
             </div>
             <div class="topup-bar">
-                <input id="topup-val-${u}" class="topup-input" type="number" min="1" max="99999" placeholder="輸入補分 1 ~ 99999">
-                <button class="topup-btn" onclick="adminTopUp('${u}')">確認補分</button>
+                <input id="topup-val-${u}" class="topup-input" type="number" min="1" max="99999" placeholder="輸入 1~99999">
+                <button class="topup-btn" onclick="adminTopUp('${u}')">➕補分</button>
+                <button class="topup-btn" style="background:#d97706;" onclick="adminDeduct('${u}')">➖收分</button>
+                <button class="topup-btn" style="background:#dc2626;" onclick="adminZero('${u}')">🔄歸零</button>
             </div>
         </div>`;
     }).join('');
@@ -214,10 +383,7 @@ function renderAdminList() {
 async function adminTopUp(targetUser) {
     const inp = document.getElementById('topup-val-' + targetUser);
     const amt = parseInt(inp.value);
-    if (isNaN(amt) || amt < 1 || amt > 99999) {
-        alert('請輸入 1 到 99999 之間的整數分數！');
-        return;
-    }
+    if (isNaN(amt) || amt < 1 || amt > 99999) { alert('請輸入 1 到 99999 之間的整數分數！'); return; }
     db[targetUser].balance += amt;
     db[targetUser].totalIn += amt;
     await saveDB();
@@ -226,11 +392,32 @@ async function adminTopUp(targetUser) {
     alert(`已成功幫【${targetUser}】補分 +${amt} 分！`);
 }
 
+async function adminDeduct(targetUser) {
+    const inp = document.getElementById('topup-val-' + targetUser);
+    const amt = parseInt(inp.value);
+    if (isNaN(amt) || amt < 1 || amt > 99999) { alert('請輸入 1 到 99999 之間要收回的分數！'); return; }
+    const curBal = Math.floor(db[targetUser].balance);
+    if (curBal <= 0) { alert(`【${targetUser}】目前戶頭餘額為 0，無分可收！`); return; }
+    const actualTake = Math.min(amt, curBal);
+    db[targetUser].balance = Math.max(0, db[targetUser].balance - actualTake);
+    await saveDB();
+    inp.value = '';
+    renderAdminList();
+    alert(`已從【${targetUser}】戶頭收回 -${actualTake} 分！`);
+}
+
+async function adminZero(targetUser) {
+    const curBal = Math.floor(db[targetUser].balance);
+    if (curBal <= 0) { alert(`【${targetUser}】目前餘額已經是 0！`); return; }
+    if (!confirm(`確定要將【${targetUser}】戶頭內的 ${curBal} 分全部收回歸零嗎？`)) return;
+    db[targetUser].balance = 0;
+    await saveDB();
+    renderAdminList();
+    alert(`已將【${targetUser}】的額度全數收回並歸零！`);
+}
+
 setInterval(async () => {
-    if (curUser && cloudUrl && phase === 'BETTING') {
-        await syncFromCloud();
-        updateUI();
-    }
+    if (curUser && cloudUrl && phase === 'BETTING') { await syncFromCloud(); updateUI(); }
 }, 3000);
 
 let selectedChip = 100, curTable = 0, phase = 'BETTING', timeLeft = 15, timerId = null;
@@ -288,28 +475,16 @@ function stageBet(type) {
     const lim = LIMITS[type];
     const used = confirmed[type] + pending[type];
     const room = lim.max - used;
-    if (room <= 0) {
-        setMsg(`⚠️ ${lim.name}已達限紅封頂 ${lim.max}，超過不收！`);
-        return;
-    }
+    if (room <= 0) { setMsg(`⚠️ ${lim.name}已達限紅封頂 ${lim.max}，超過不收！`); return; }
     const avail = Math.floor(db[curUser].balance - sumObj(pending));
-    if (avail <= 0) {
-        setMsg('⚠️ 總分不足！請找管理員補分');
-        return;
-    }
+    if (avail <= 0) { setMsg('⚠️ 總分不足！請找管理員補分'); return; }
     const actualAdd = Math.min(selectedChip, avail, room);
     pending[type] += actualAdd;
-
-    if (actualAdd === avail && avail < selectedChip) {
-        setMsg(`🔥 餘額 ${avail} 歐硬(All-in)押${lim.name}！請按✔確認`);
-    } else if (used + actualAdd === lim.max) {
-        setMsg(`🛑 押${lim.name}已達限紅封頂 ${lim.max}！請按✔確認`);
-    } else {
-        setMsg(`預選${lim.name} +${actualAdd}，請按✔確認下注`);
-    }
+    if (actualAdd === avail && avail < selectedChip) setMsg(`🔥 餘額 ${avail} 歐硬(All-in)押${lim.name}！請按✔確認`);
+    else if (used + actualAdd === lim.max) setMsg(`🛑 押${lim.name}已達限紅封頂 ${lim.max}！請按✔確認`);
+    else setMsg(`預選${lim.name} +${actualAdd}，請按✔確認下注`);
     updateUI();
 }
-
 function confirmBet() {
     if (phase !== 'BETTING' || sumObj(pending) === 0) return;
     for (const k in pending) {
@@ -472,6 +647,25 @@ cov.addEventListener('pointermove', e => {
 });
 cov.addEventListener('pointerup', () => { if (dragging) { dragging = false; cov.style.transform = 'translate(0,0)'; cov.style.opacity = '1'; } });
 
+function showBigResult(pS, bS, code, resTxt, win) {
+    document.getElementById('res-p-score').innerText = pS;
+    document.getElementById('res-b-score').innerText = bS;
+    const renderBigCards = list => list.map(c => `<div class="big-res-card ${c.isRed ? 'red' : ''}"><div>${c.rank}</div><div style="text-align:center;font-size:1.5rem;">${c.suit}</div><div style="text-align:right;">${c.rank}</div></div>`).join('');
+    document.getElementById('res-p-cards').innerHTML = renderBigCards(pCards);
+    document.getElementById('res-b-cards').innerHTML = renderBigCards(bCards);
+    const banner = document.getElementById('res-win-banner');
+    banner.className = 'winner-banner win-' + code;
+    banner.innerText = code === 'B' ? '莊贏' : (code === 'P' ? '閒贏' : '和局');
+    const moneyBox = document.getElementById('res-win-money');
+    if (win > 0) {
+        moneyBox.style.display = 'block';
+        moneyBox.innerText = `${resTxt}！贏得 +${Math.floor(win)} 分`;
+    } else {
+        moneyBox.style.display = 'none';
+    }
+    document.getElementById('big-result-modal').style.display = 'flex';
+}
+
 async function runDeal() {
     if (!curUser) return;
     const isSq = tables[curTable].isSq;
@@ -527,7 +721,9 @@ async function runDeal() {
     renderRoad();
     setMsg(`${resTxt}！贏得 ${Math.floor(win)} 分`);
 
-    await sleep(3000);
+    showBigResult(pS, bS, code, resTxt, win);
+    await sleep(3200);
+    document.getElementById('big-result-modal').style.display = 'none';
     if (curUser) startRound();
 }
 </script>
