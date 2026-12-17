@@ -3,214 +3,509 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>皇家百家樂 - 10桌仿真大廳</title>
+<title>百家五 - 機械手臂機台與管理後台</title>
 <style>
-:root { --bg-dark: #0b1912; --gold: #d4af37; --player-blue: #2563eb; --banker-red: #dc2626; --tie-green: #16a34a; }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-body { background: var(--bg-dark); color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
-header { background: #07110c; border-bottom: 2px solid var(--gold); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
-.logo { font-size: 1.2rem; font-weight: bold; color: var(--gold); }
-.balance-box { background: rgba(0,0,0,0.6); padding: 6px 14px; border-radius: 20px; border: 1px solid var(--gold); }
-.balance-box span { color: #fde047; font-weight: bold; }
-#lobby { padding: 20px; max-width: 1200px; margin: 0 auto; width: 100%; }
-.lobby-title { margin-bottom: 18px; color: var(--gold); font-size: 1.1rem; border-left: 4px solid var(--gold); padding-left: 10px; }
-.tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
-.table-card { background: #122e20; border: 1px solid #2a6345; border-radius: 12px; padding: 15px; cursor: pointer; }
-.table-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
-.table-name { font-weight: bold; }
-.table-status { font-size: 0.8rem; padding: 3px 8px; border-radius: 10px; background: #16a34a; }
-.mini-road { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: #08140e; padding: 8px; border-radius: 6px; margin-bottom: 12px; height: 60px; }
-.road-dot { width: 16px; height: 16px; border-radius: 50%; margin: auto; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
-.dot-B { background: var(--banker-red); }
-.dot-P { background: var(--player-blue); }
-.dot-T { background: var(--tie-green); }
-.enter-btn { background: var(--gold); color: #000; border: none; padding: 8px; border-radius: 6px; font-weight: bold; width: 100%; }
-#game-room { display: none; flex: 1; padding: 15px; max-width: 1000px; margin: 0 auto; width: 100%; flex-direction: column; }
-.room-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.back-btn { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; }
-.felt-table { background: #155234; border: 5px solid #4a2e15; border-radius: 20px; padding: 20px 15px; margin-bottom: 15px; }
-.cards-area { display: flex; justify-content: space-around; margin-bottom: 20px; text-align: center; }
-.cards-row { display: flex; gap: 6px; justify-content: center; min-height: 85px; margin-top: 8px; }
-.card { width: 55px; height: 85px; background: #fff; color: #000; border-radius: 6px; display: flex; flex-direction: column; justify-content: space-between; padding: 5px; font-weight: bold; }
-.card.red { color: #dc2626; }
-.score-badge { margin-top: 8px; font-weight: bold; color: #fde047; }
-.betting-areas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-.bet-spot { border: 2px solid rgba(255,255,255,0.3); border-radius: 12px; padding: 12px 6px; text-align: center; }
-.bet-spot.player { border-color: var(--player-blue); background: rgba(37,99,235,0.15); }
-.bet-spot.tie { border-color: var(--tie-green); background: rgba(22,163,74,0.15); }
-.bet-spot.banker { border-color: var(--banker-red); background: rgba(220,38,38,0.15); }
-.bet-amount { color: #fde047; font-weight: bold; margin-top: 6px; }
-.controls { display: flex; flex-direction: column; gap: 12px; background: #0d2418; padding: 15px; border-radius: 12px; }
-.chips { display: flex; justify-content: center; gap: 12px; }
-.chip { width: 48px; height: 48px; border-radius: 50%; border: 3px dashed #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; }
-.chip.active { transform: scale(1.15); border-style: solid; border-color: var(--gold); }
-.chip-100 { background: #2563eb; } .chip-500 { background: #16a34a; } .chip-1000 { background: #dc2626; } .chip-5000 { background: #7c3aed; }
-.action-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
-.btn-deal { background: var(--gold); color: #000; border: none; padding: 12px; border-radius: 8px; font-weight: bold; }
-.btn-clear { background: #475569; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; }
-#message-banner { text-align: center; font-weight: bold; color: #fde047; min-height: 26px; margin-bottom: 10px; }
-</style>
-</head>
-<body>
-<header>
-<div class="logo">♠️ 皇家百家樂 10桌大廳</div>
-<div class="balance-box">餘額: $<span id="balance">10000</span></div>
-</header>
-<div id="lobby">
-<div class="lobby-title">請選擇遊戲桌台 (共 10 桌即時路單)</div>
-<div class="tables-grid" id="tables-container"></div>
-</div>
-<div id="game-room">
-<div class="room-top">
-<button class="back-btn" onclick="leaveTable()">← 返回大廳</button>
-<h2 id="current-table-title" style="color:var(--gold);font-size:1.1rem;">VIP 1 桌</h2>
-<div id="room-road" style="display:flex;gap:3px;"></div>
-</div>
-<div id="message-banner">請選擇籌碼並點擊下注區</div>
-<div class="felt-table">
-<div class="cards-area">
-<div><h3 style="color:#60a5fa;">閒家 PLAYER</h3><div class="cards-row" id="player-cards"></div><div class="score-badge">點數: <span id="player-score">0</span></div></div>
-<div><h3 style="color:#f87171;">莊家 BANKER</h3><div class="cards-row" id="banker-cards"></div><div class="score-badge">點數: <span id="banker-score">0</span></div></div>
-</div>
-<div class="betting-areas">
-<div class="bet-spot player" onclick="placeBet('player')"><h4 style="color:#60a5fa;">閒 (1:1)</h4><div class="bet-amount">$<span id="bet-player">0</span></div></div>
-<div class="bet-spot tie" onclick="placeBet('tie')"><h4 style="color:#4ade80;">和 (1:8)</h4><div class="bet-amount">$<span id="bet-tie">0</span></div></div>
-<div class="bet-spot banker" onclick="placeBet('banker')"><h4 style="color:#f87171;">莊 (1:0.95)</h4><div class="bet-amount">$<span id="bet-banker">0</span></div></div>
-</div>
-</div>
-<div class="controls">
-<div class="chips">
-<div class="chip chip-100 active" onclick="selectChip(100, this)">100</div>
-<div class="chip chip-500" onclick="selectChip(500, this)">500</div>
-<div class="chip chip-1000" onclick="selectChip(1000, this)">1K</div>
-<div class="chip chip-5000" onclick="selectChip(5000, this)">5K</div>
-</div>
-<div class="action-btns">
-<button class="btn-clear" onclick="clearBets()">清除下注</button>
-<button class="btn-deal" id="deal-btn" onclick="dealGame()">發牌開局</button>
-</div>
-</div>
-</div>
+:root { --gold: #facc15; --blue: #2563eb; --red: #dc2626; --green: #16a34a; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Microsoft JhengHei', sans-serif; user-select: none; }
+body { background: #111; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+
+#auth-screen { position: fixed; inset: 0; background: radial-gradient(circle, #1e293b, #090d16); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.auth-box { background: #1c1917; border: 2px solid var(--gold); border-radius: 14px; padding: 22px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+.auth-title { color: var(--gold); font-size: 1.3rem; font-weight: bold; margin-bottom: 6px; }
+.auth-sub { color: #a8a29e; font-size: 0.8rem; margin-bottom: 16px; }
+.auth-input { width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #57534e; background: #0c0a09; color: #fff; font-size: 1rem; user-select: text; }
+.auth-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.btn-login { background: var(--gold); color: #000; border: none; padding: 11px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+.btn-reg { background: #2563eb; color: #fff; border: none; padding: 11px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+#auth-msg { color: #f87171; font-size: 0.85rem; margin-top: 10px; min-height: 20px; font-weight: bold; }
+
+#admin-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 1500; flex-direction: column; align-items: center; padding: 16px; overflow-y: auto; }
+.admin-card { background: #1e293b; border: 2px solid var(--gold); border-radius: 12px; width: 100%; max-width: 520px; padding: 16px; }
+.admin-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #475569; padding-bottom: 10px; margin-bottom: 12px; }
+.user-row { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+.user-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.92rem; }
+.user-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #1e293b; padding: 6px; border-radius: 6px; font-size: 0.78rem; text-align: center; margin-bottom: 8px; }
+.topup-bar { display: flex; gap: 6px; }
+.topup-input { flex: 1; padding: 7px; border-radius: 6px; border: 1px solid var(--gold); background: #000; color: var(--gold); font-weight: bold; font-size: 0.95rem; user-select: text; }
+.topup-btn { background: #16a34a; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+.cloud-box { background: #0f172a; border: 1px dashed #64748b; padding: 10px; border-radius: 8px; margin-top: 12px; font-size: 0.78rem; color: #cbd5e1; }
+
+.cabinet { width: 100%; max-width: 540px; background: linear-gradient(180deg, #2b1d0e, #1a1107); border: 3px solid #b45309; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
+.top-marquee { background: linear-gradient(90deg, #78350f, #d97706, #78350f); border-bottom: 2px solid var(--gold); padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: bold; gap: 4px; }
+.table-select { background: #000; color: var(--gold); border: 1px solid var(--gold); border-radius: 4px; padding: 3px 4px; font-weight: bold; font-size: 0.78rem; }
+.mini-btn { background: #000; color: #fff; border: 1px solid #fff; border-radius: 4px; padding: 3px 7px; font-size: 0.75rem; cursor: pointer; }
+
+.upper-board { display: grid; grid-template-columns: 1.05fr 1.25fr; background: #0f172a; border-bottom: 3px solid #92400e; height: 112px; }
+.odds-table { background: #1e293b; border-right: 2px solid var(--gold); font-size: 0.64rem; display: flex; flex-direction: column; justify-content: space-between; padding: 3px; }
+.odds-row { display: grid; grid-template-columns: 1.3fr 0.8fr 1.2fr; border-bottom: 1px solid #334155; padding: 1px 2px; text-align: center; align-items: center; }
+.odds-row span:first-child { text-align: left; color: #fde047; font-weight: bold; }
+.road-grid { background: #fff; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); gap: 1px; padding: 2px; }
+.road-cell { border: 0.5px solid #cbd5e1; display: flex; align-items: center; justify-content: center; position: relative; }
+.bead-B { width: 11px; height: 11px; border: 2px solid #dc2626; border-radius: 50%; }
+.bead-P { width: 11px; height: 11px; border: 2px solid #2563eb; border-radius: 50%; }
+.bead-T::after { content: ''; width: 11px; height: 2px; background: #16a34a; transform: rotate(-45deg); position: absolute; }
+
+.table-felt { flex: 1; background: radial-gradient(circle at center, #1b9656 0%, #0d5c33 100%); padding: 8px; display: flex; flex-direction: column; justify-content: space-between; }
+.cards-stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-bottom: 6px; }
+.hand-zone { background: rgba(0,0,0,0.28); border: 1.5px solid rgba(255,255,255,0.35); border-radius: 8px; padding: 5px; display: flex; flex-direction: column; align-items: center; min-height: 90px; }
+.hand-cards { display: flex; gap: 3px; justify-content: center; min-height: 56px; align-items: center; }
+.m-card { width: 38px; height: 56px; background: #fff; color: #000; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 3px; font-weight: bold; font-size: 0.78rem; }
+.m-card.red { color: #dc2626; }
+.m-card.facedown { background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 4px, #2563eb 4px, #2563eb 8px); border: 1.5px solid var(--gold); color: var(--gold); justify-content: center; align-items: center; font-size: 0.65rem; cursor: pointer; }
+.big-score { font-size: 1.45rem; font-weight: 900; line-height: 1; margin-top: 3px; }
+.score-p { color: #38bdf8; } .score-b { color: #f87171; }
+
+.center-hub { width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle, #60a5fa 0%, #1d4ed8 55%, #0f172a 100%); border: 3px solid #93c5fd; box-shadow: 0 0 18px #3b82f6; display: flex; align-items: center; justify-content: center; position: relative; }
+.hub-title { font-size: 1.05rem; font-weight: 900; color: #fff; z-index: 2; }
+.robot-arm { position: absolute; top: 50%; left: 50%; width: 10px; height: 52px; background: linear-gradient(90deg, #cbd5e1, #fff, #64748b); border-radius: 4px; transform-origin: top center; transition: transform 0.3s ease; z-index: 3; pointer-events: none; }
+.robot-claw { position: absolute; bottom: -6px; left: -4px; width: 16px; height: 8px; border: 2px solid var(--gold); border-top: none; }
+.arm-idle { transform: translate(-50%, 0) rotate(180deg) scaleY(0.6); }
+.arm-player { transform: translate(-50%, 0) rotate(90deg) scaleY(1.25); }
+.arm-banker { transform: translate(-50%, 0) rotate(-90deg) scaleY(1.25); }
+
+#sq-bar { display: none; background: rgba(0,0,0,0.8); border: 1.5px solid var(--gold); border-radius: 6px; padding: 4px; margin-bottom: 6px; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+.sq-b-btn { border: none; border-radius: 4px; padding: 5px 2px; font-size: 0.75rem; font-weight: bold; color: #fff; cursor: pointer; }
+
+.bet-layout { display: grid; grid-template-columns: 1.15fr 1fr 1.15fr; gap: 5px; }
+.bet-col { display: flex; flex-direction: column; gap: 5px; }
+.m-spot { border: 2px solid rgba(255,255,255,0.65); border-radius: 8px; padding: 5px 3px; text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.spot-ppair { background: rgba(30, 58, 138, 0.55); border-color: #60a5fa; min-height: 42px; }
+.spot-bpair { background: rgba(127, 29, 29, 0.55); border-color: #f87171; min-height: 42px; }
+.spot-player { background: rgba(29, 78, 216, 0.45); border-color: #3b82f6; min-height: 80px; }
+.spot-banker { background: rgba(185, 28, 28, 0.45); border-color: #ef4444; min-height: 80px; }
+.spot-tie { background: #eab308; color: #000; border-color: #fef08a; min-height: 60px; }
+.spot-s6 { background: #b91c1c; color: #fde047; border-color: #facc15; min-height: 60px; }
+.big-kanji { font-size: 1.6rem; font-weight: 900; line-height: 1.1; }
+.kanji-p { color: #38bdf8; } .kanji-b { color: #f87171; }
+.sub-label { font-size: 0.72rem; font-weight: bold; }
+.chip-tag { margin-top: 2px; font-size: 0.72rem; font-weight: bold; padding: 1px 5px; border-radius: 8px; }
+.tag-lock { background: #16a34a; color: #fff; border: 1px solid #fde047; }
+.tag-pend { background: #000; color: #fde047; border: 1.5px dashed #fde047; }
+
+.led-panel { background: #1c1917; border-top: 3px solid #b45309; padding: 6px 8px; display: grid; grid-template-columns: 1.3fr 1fr 0.7fr 1.1fr; gap: 5px; align-items: center; }
+.led-box { background: #000; border: 1.5px solid #78350f; border-radius: 4px; padding: 3px 5px; text-align: right; }
+.led-label { font-size: 0.6rem; color: #a8a29e; text-align: left; }
+.led-val { font-family: monospace; font-size: 1.05rem; font-weight: bold; color: #facc15; }
+.status-box { background: #991b1b; border: 1.5px solid #fca5a5; border-radius: 4px; padding: 6px 2px; text-align: center; font-size: 0.8rem; font-weight: bold; color: #fff; }
+.status-box.betting { background: #15803d; border-color: #86efac; }
+
+.arcade-deck { background: linear-gradient(180deg, #292524, #0c0a09); padding: 8px 12px 12px; border-top: 2px solid #57534e; }
 <script>
-let balance = 10000, selectedChip = 100, currentTableIndex = 0, isDealing = false;
-let bets = { player: 0, banker: 0, tie: 0 };
+let db = JSON.parse(localStorage.getItem('bac_users_db')) || {
+    admin: { pass: '8888', balance: 99999, totalIn: 99999, totalNet: 0, isAdmin: true }
+};
+let cloudUrl = localStorage.getItem('bac_cloud_url') || '';
+let curUser = null;
+
+async function syncFromCloud() {
+    if (!cloudUrl) return;
+    try {
+        const res = await fetch(cloudUrl);
+        const data = await res.json();
+        if (data && data.admin) { db = data; localStorage.setItem('bac_users_db', JSON.stringify(db)); }
+    } catch (e) {}
+}
+
+async function saveDB() {
+    localStorage.setItem('bac_users_db', JSON.stringify(db));
+    if (cloudUrl) {
+        try { await fetch(cloudUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(db) }); } catch (e) {}
+    }
+}
+
+function saveCloudUrl() {
+    const val = document.getElementById('fb-url-inp').value.trim();
+    cloudUrl = val;
+    localStorage.setItem('bac_cloud_url', val);
+    saveDB();
+    alert('雲端網址已儲存並同步！');
+}
+
+async function handleRegister() {
+    await syncFromCloud();
+    const u = document.getElementById('inp-user').value.trim();
+    const p = document.getElementById('inp-pass').value.trim();
+    if (!u || !p) { document.getElementById('auth-msg').innerText = '請輸入帳號與密碼！'; return; }
+    if (db[u]) { document.getElementById('auth-msg').innerText = '此帳號已被註冊！'; return; }
+    db[u] = { pass: p, balance: 0, totalIn: 0, totalNet: 0, isAdmin: false };
+    await saveDB();
+    document.getElementById('auth-msg').style.color = '#4ade80';
+    document.getElementById('auth-msg').innerText = '註冊成功(初始0分)！請按「會員登入」';
+}
+
+async function handleLogin() {
+    await syncFromCloud();
+    const u = document.getElementById('inp-user').value.trim();
+    const p = document.getElementById('inp-pass').value.trim();
+    if (!db[u] || db[u].pass !== p) {
+        document.getElementById('auth-msg').style.color = '#f87171';
+        document.getElementById('auth-msg').innerText = '帳號或密碼錯誤！';
+        return;
+    }
+    curUser = u;
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('cur-user-badge').innerText = '會員: ' + u;
+    document.getElementById('admin-open-btn').style.display = db[u].isAdmin ? 'inline-block' : 'none';
+    initSwitcher();
+    startRound();
+    if (db[u].isAdmin) openAdmin();
+}
+
+function logoutUser() {
+    clearInterval(timerId);
+    if (curUser && phase === 'BETTING') { db[curUser].balance += sumObj(confirmed); saveDB(); }
+    curUser = null;
+    document.getElementById('auth-screen').style.display = 'flex';
+}
+
+async function openAdmin() {
+    await syncFromCloud();
+    document.getElementById('fb-url-inp').value = cloudUrl;
+    renderAdminList();
+    document.getElementById('admin-modal').style.display = 'flex';
+}
+
+function closeAdmin() {
+    document.getElementById('admin-modal').style.display = 'none';
+    updateUI();
+}
+
+function renderAdminList() {
+    const listEl = document.getElementById('admin-user-list');
+    const keys = Object.keys(db).filter(k => !db[k].isAdmin);
+    if (keys.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">目前尚無朋友註冊帳號</div>';
+        return;
+    }
+    listEl.innerHTML = keys.map(u => {
+        const info = db[u];
+        const net = Math.round(info.totalNet);
+        const netColor = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#cbd5e1');
+        return `
+        <div class="user-row">
+            <div class="user-info">
+                <b style="color:#fde047;font-size:1rem;">👤 ${u}</b>
+                <span style="font-size:0.75rem;color:#94a3b8;">密碼: ${info.pass}</span>
+            </div>
+            <div class="user-stats">
+                <div>目前餘額<br><b style="color:#facc15;">${Math.floor(info.balance)}</b></div>
+                <div>累計入款<br><b style="color:#38bdf8;">${info.totalIn}</b></div>
+                <div>總輸贏<br><b style="color:${netColor};">${net > 0 ? '+' + net : net}</b></div>
+            </div>
+            <div class="topup-bar">
+                <input id="topup-val-${u}" class="topup-input" type="number" min="1" max="99999" placeholder="輸入補分 1 ~ 99999">
+                <button class="topup-btn" onclick="adminTopUp('${u}')">確認補分</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+async function adminTopUp(targetUser) {
+    const inp = document.getElementById('topup-val-' + targetUser);
+    const amt = parseInt(inp.value);
+    if (isNaN(amt) || amt < 1 || amt > 99999) {
+        alert('請輸入 1 到 99999 之間的整數分數！');
+        return;
+    }
+    db[targetUser].balance += amt;
+    db[targetUser].totalIn += amt;
+    await saveDB();
+    inp.value = '';
+    renderAdminList();
+    alert(`已成功幫【${targetUser}】補分 +${amt} 分！`);
+}
+
+setInterval(async () => {
+    if (curUser && cloudUrl && phase === 'BETTING') {
+        await syncFromCloud();
+        updateUI();
+    }
+}, 3000);
+
+const CHIPS = new Array(50, 100, 500, 1000, 5000);
+let chipIdx = 1, curTable = 0, phase = 'BETTING', timeLeft = 15, timerId = null;
+let confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+let pending   = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+let lastBets  = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+let pCards = new Array(), bCards = new Array(), sqResolve = null, activeSq = null;
+
+const LIMITS = {
+    player: { min: 50, max: 5000, name: '閒' }, banker: { min: 50, max: 5000, name: '莊' },
+    tie: { min: 6, max: 625, name: '和' }, ppair: { min: 5, max: 500, name: '閒對' },
+    bpair: { min: 5, max: 500, name: '莊對' }, s6: { min: 5, max: 250, name: '幸運6' }
+};
 
 const tables = Array.from({ length: 10 }, (_, i) => ({
-    id: i + 1,
-    name: `百家樂 ${i < 5 ? '經典' : '極速'} ${i + 1} 桌`,
-    history: Array.from({ length: 12 }, () => { const r = Math.random(); return r < 0.46 ? 'B' : (r < 0.91 ? 'P' : 'T'); })
+    name: i === 9 ? '第 10 桌 (VIP 咪牌桌)' : `第 ${i + 1} 桌 (百家五)`,
+    isSq: i === 9,
+    history: Array.from({ length: 28 }, () => { const r = Math.random(); return r < 0.46 ? 'B' : (r < 0.91 ? 'P' : 'T'); })
 }));
 
-function renderLobby() {
-    document.getElementById('tables-container').innerHTML = tables.map((t, idx) => `
-        <div class="table-card" onclick="enterTable(${idx})">
-            <div class="table-header"><span class="table-name">${t.name}</span><span class="table-status">下注中</span></div>
-            <div class="mini-road">${t.history.slice(-12).map(res => `<div class="road-dot dot-${res}">${res === 'B' ? '莊' : res === 'P' ? '閒' : '和'}</div>`).join('')}</div>
-            <button class="enter-btn">進入桌台</button>
-        </div>`).join('');
+function initSwitcher() {
+    document.getElementById('table-switcher').innerHTML = tables.map((t, i) => `<option value="${i}">${t.name}</option>`).join('');
 }
 
-function enterTable(index) {
-    currentTableIndex = index;
-    document.getElementById('lobby').style.display = 'none';
-    document.getElementById('game-room').style.display = 'flex';
-    document.getElementById('current-table-title').innerText = tables[index].name;
-    bets = { player: 0, banker: 0, tie: 0 };
-    document.getElementById('player-cards').innerHTML = '';
-    document.getElementById('banker-cards').innerHTML = '';
-    document.getElementById('player-score').innerText = '0';
-    document.getElementById('banker-score').innerText = '0';
-    updateUI();
-    updateRoomRoad();
+function switchTable(val) {
+    curTable = parseInt(val);
+    clearInterval(timerId);
+    if (phase === 'BETTING' && curUser) { db[curUser].balance += sumObj(confirmed); saveDB(); }
+    startRound();
 }
 
-function leaveTable() {
-    if (isDealing) return;
-    document.getElementById('game-room').style.display = 'none';
-    document.getElementById('lobby').style.display = 'block';
-    renderLobby();
+function sumObj(o) { return Object.values(o).reduce((a, b) => a + b, 0); }
+function setMsg(t) { document.getElementById('msg-strip').innerText = t; }
+
+function renderRoad() {
+    const hist = tables[curTable].history.slice(-72);
+    let cells = '';
+    for (let i = 0; i < 72; i++) {
+        const res = hist[i];
+        let inner = res === 'B' ? '<div class="bead-B"></div>' : (res === 'P' ? '<div class="bead-P"></div>' : (res === 'T' ? '<div class="bead-T"></div>' : ''));
+        cells += `<div class="road-cell">${inner}</div>`;
+    }
+    document.getElementById('road-grid').innerHTML = cells;
 }
 
-function selectChip(amount, el) {
-    selectedChip = amount;
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    el.classList.add('active');
-}
+function cycleChip() { chipIdx = (chipIdx + 1) % CHIPS.length; document.getElementById('cur-chip-txt').innerText = CHIPS[chipIdx]; }
 
-function placeBet(type) {
-    if (isDealing || balance < selectedChip) return;
-    balance -= selectedChip;
-    bets[type] += selectedChip;
+function stageBet(type) {
+    if (phase !== 'BETTING' || !curUser) return;
+    const lim = LIMITS[type];
+    const room = lim.max - (confirmed[type] + pending[type]);
+    if (room <= 0) { setMsg(`${lim.name}已達限紅 $${lim.max}`); return; }
+    const avail = db[curUser].balance - sumObj(pending);
+    if (avail <= 0) { setMsg('總分不足！請找管理員補分'); return; }
+    const add = Math.min(CHIPS[chipIdx], avail, room);
+    pending[type] += add;
+    setMsg(`預選${lim.name}，請按綠鍵✔確認`);
     updateUI();
 }
 
-function clearBets() {
-    if (isDealing) return;
-    balance += bets.player + bets.banker + bets.tie;
-    bets = { player: 0, banker: 0, tie: 0 };
-    updateUI();
+function confirmBet() {
+    if (phase !== 'BETTING' || sumObj(pending) === 0) return;
+    for (const k in pending) {
+        const tot = confirmed[k] + pending[k];
+        if (tot > 0 && tot < LIMITS[k].min) { setMsg(`${LIMITS[k].name}最低限紅 $${LIMITS[k].min}`); return; }
+    }
+    db[curUser].balance -= sumObj(pending);
+    for (const k in pending) { confirmed[k] += pending[k]; pending[k] = 0; }
+    lastBets = { ...confirmed };
+    saveDB(); updateUI();
+    setMsg('✔ 已確認下注鎖定');
+}
+
+function repeatBet() {
+    if (phase !== 'BETTING' || sumObj(lastBets) === 0) return;
+    for (const k in lastBets) {
+        if (lastBets[k] > 0) {
+            const avail = db[curUser].balance - sumObj(pending);
+            const room = LIMITS[k].max - (confirmed[k] + pending[k]);
+            const add = Math.min(lastBets[k], avail, room);
+            if (add > 0) pending[k] += add;
+        }
+    }
+    updateUI(); setMsg('已載入上局押分，請按綠鍵確認');
+}
+
+function cancelOrDeal() {
+    if (phase !== 'BETTING') return;
+    if (sumObj(pending) > 0) {
+        pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+        updateUI(); setMsg('✖ 已取消未確認押分');
+    } else {
+        clearInterval(timerId);
+        runDeal();
+    }
 }
 
 function updateUI() {
-    document.getElementById('balance').innerText = balance;
-    document.getElementById('bet-player').innerText = bets.player;
-    document.getElementById('bet-banker').innerText = bets.banker;
-    document.getElementById('bet-tie').innerText = bets.tie;
+    if (!curUser) return;
+    document.getElementById('led-bal').innerText = Math.floor(db[curUser].balance - sumObj(pending));
+    for (const k in confirmed) {
+        let html = '';
+        if (confirmed[k] > 0) html += `<span class="chip-tag tag-lock">✔${confirmed[k]}</span> `;
+        if (pending[k] > 0) html += `<span class="chip-tag tag-pend">+${pending[k]}?</span>`;
+        document.getElementById('bet-' + k).innerHTML = html;
+    }
+    document.getElementById('red-btn-lbl').innerText = sumObj(pending) > 0 ? '取消押分' : '立即發牌';
 }
 
-function drawCard() {
-    const suits = ['♠', '♥', '♦', '♣'], ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-    const suit = suits[Math.floor(Math.random() * 4)], rank = ranks[Math.floor(Math.random() * 13)];
-    const val = rank === 'A' ? 1 : (['10', 'J', 'Q', 'K'].includes(rank) ? 0 : parseInt(rank));
-    return { suit, rank, val, isRed: suit === '♥' || suit === '♦' };
-}
+function startRound() {
+    if (!curUser) return;
+    phase = 'BETTING'; timeLeft = 15; pCards = new Array(); bCards = new Array();
+    confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+    pending   = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+    document.getElementById('sq-bar').style.display = 'none';
+    document.getElementById('led-win').innerText = '0';
+    const st = document.getElementById('led-status');
+    st.className = 'status-box betting'; st.innerText = '下注中';
+    renderHand('player'); renderHand('banker'); renderRoad(); updateUI();
+    setMsg(db[curUser].balance <= 0 ? '目前總分為 0，請找管理員補分' : '請下注並按綠鍵✔確認');
 
-function calcScore(cards) { return cards.reduce((sum, c) => sum + c.val, 0) % 10; }
-
-function renderCards(id, cards) {
-    document.getElementById(id).innerHTML = cards.map(c => `<div class="card ${c.isRed ? 'red' : ''}"><div>${c.rank}</div><div style="font-size:1.3rem;text-align:center;">${c.suit}</div><div style="text-align:right;">${c.rank}</div></div>`).join('');
-}
-
-function dealGame() {
-    if (isDealing || bets.player + bets.banker + bets.tie === 0) return;
-    isDealing = true;
-    document.getElementById('deal-btn').disabled = true;
-    let pCards = [drawCard(), drawCard()], bCards = [drawCard(), drawCard()];
-    let pScore = calcScore(pCards), bScore = calcScore(bCards);
-
-    if (pScore < 8 && bScore < 8) {
-        let p3 = null;
-        if (pScore <= 5) { const c = drawCard(); pCards.push(c); p3 = c.val; pScore = calcScore(pCards); }
-        if (p3 === null) { if (bScore <= 5) bCards.push(drawCard()); }
-        else if (bScore <= 2 || (bScore === 3 && p3 !== 8) || (bScore === 4 && p3 >= 2 && p3 <= 7) || (bScore === 5 && p3 >= 4 && p3 <= 7) || (bScore === 6 && (p3 === 6 || p3 === 7))) {
-            bCards.push(drawCard());
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById('led-time').innerText = timeLeft;
+        if (timeLeft <= 0) {
+            clearInterval(timerId);
+            pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+            updateUI();
+            runDeal();
         }
-        bScore = calcScore(bCards);
+    }, 1000);
+}
+
+function drawCard(hidden = false) {
+    const suits = ['♠', '♥', '♦', '♣'];
+    const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const suit = suits[Math.floor(Math.random() * 4)];
+    const rank = ranks[Math.floor(Math.random() * 13)];
+    const val = rank === 'A' ? 1 : (['10', 'J', 'Q', 'K'].includes(rank) ? 0 : parseInt(rank));
+    return { suit, rank, val, isRed: suit === '♥' || suit === '♦', hidden };
+}
+
+function calcScore(cards, onlyShown = false) {
+    return cards.filter(c => !onlyShown || !c.hidden).reduce((s, c) => s + c.val, 0) % 10;
+}
+
+function renderHand(side) {
+    const list = side === 'player' ? pCards : bCards;
+    document.getElementById(side === 'player' ? 'p-cards' : 'b-cards').innerHTML = list.map((c, idx) =>
+        c.hidden ? `<div class="m-card facedown" onclick="openSq('${side}',${idx})">咪牌</div>`
+                 : `<div class="m-card ${c.isRed ? 'red' : ''}"><div>${c.rank}</div><div style="text-align:center;font-size:0.95rem;">${c.suit}</div><div style="text-align:right;">${c.rank}</div></div>`
+    ).join('');
+    document.getElementById(side === 'player' ? 'p-score' : 'b-score').innerText = calcScore(list, true);
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function armDeliver(side, card) {
+    const arm = document.getElementById('robot-arm');
+    arm.className = 'robot-arm ' + (side === 'player' ? 'arm-player' : 'arm-banker');
+    await sleep(280);
+    (side === 'player' ? pCards : bCards).push(card);
+    renderHand(side);
+    arm.className = 'robot-arm arm-idle';
+    await sleep(180);
+}
+
+function waitReveal() {
+    if (!pCards.concat(bCards).some(c => c.hidden)) return Promise.resolve();
+    document.getElementById('sq-bar').style.display = 'grid';
+    setMsg('點擊暗牌全角咪牌，或選直接開莊/閒');
+    return new Promise(r => { sqResolve = r; });
+}
+
+function checkRevealDone() {
+    renderHand('player');
+    renderHand('banker');
+    if (!pCards.concat(bCards).some(c => c.hidden) && sqResolve) {
+        document.getElementById('sq-bar').style.display = 'none';
+        const fn = sqResolve;
+        sqResolve = null;
+        fn();
+    }
+}
+function revealSide(s) { (s === 'player' ? pCards : bCards).forEach(c => c.hidden = false); checkRevealDone(); }
+function revealAll() { pCards.forEach(c => c.hidden = false); bCards.forEach(c => c.hidden = false); checkRevealDone(); }
+
+let sx = 0, sy = 0, dragging = false;
+const cov = document.getElementById('sq-cover');
+function openSq(side, idx) {
+    const c = (side === 'player' ? pCards : bCards)[idx];
+    if (!c || !c.hidden) return;
+    activeSq = c;
+    document.getElementById('sq-title').innerText = `${side === 'player' ? '閒家' : '莊家'} 第 ${idx + 1} 張`;
+    const f = document.getElementById('sq-face');
+    f.className = 'sq-face' + (c.isRed ? ' red' : '');
+    f.innerHTML = `<div style="font-size:1.6rem;">${c.rank}<br>${c.suit}</div><div style="font-size:4rem;text-align:center;">${c.suit}</div><div style="font-size:1.6rem;text-align:right;transform:rotate(180deg);">${c.rank}<br>${c.suit}</div>`;
+    cov.style.transform = 'translate(0,0) rotate(0deg)';
+    cov.style.opacity = '1';
+    document.getElementById('sq-modal').style.display = 'flex';
+}
+function closeSq(rev) {
+    document.getElementById('sq-modal').style.display = 'none';
+    if (rev && activeSq) { activeSq.hidden = false; checkRevealDone(); }
+    activeSq = null;
+}
+cov.addEventListener('pointerdown', e => { dragging = true; sx = e.clientX; sy = e.clientY; cov.setPointerCapture(e.pointerId); });
+cov.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy, d = Math.hypot(dx, dy);
+    cov.style.transform = `translate(${dx}px,${dy}px) rotate(${dx * 0.15}deg)`;
+    cov.style.opacity = Math.max(0.15, 1 - d / 200);
+    if (d > 125) { dragging = false; closeSq(true); }
+});
+cov.addEventListener('pointerup', () => { if (dragging) { dragging = false; cov.style.transform = 'translate(0,0)'; cov.style.opacity = '1'; } });
+
+async function runDeal() {
+    if (!curUser) return;
+    const isSq = tables[curTable].isSq;
+    phase = 'DEALING';
+    const st = document.getElementById('led-status');
+    st.className = 'status-box';
+    st.innerText = '發牌中';
+    setMsg('機械手臂發牌中...');
+
+    await armDeliver('player', drawCard(isSq));
+    await armDeliver('banker', drawCard(isSq));
+    await armDeliver('player', drawCard(isSq));
+    await armDeliver('banker', drawCard(isSq));
+    if (isSq) await waitReveal();
+
+    let pS = calcScore(pCards), bS = calcScore(bCards);
+    if (pS < 8 && bS < 8) {
+        let p3 = null;
+        if (pS <= 5) {
+            const c = drawCard(isSq);
+            p3 = c.val;
+            await armDeliver('player', c);
+            if (isSq) await waitReveal();
+            pS = calcScore(pCards);
+        }
+        const bNeed = (p3 === null && bS <= 5) || (p3 !== null && (bS <= 2 || (bS === 3 && p3 !== 8) || (bS === 4 && p3 >= 2 && p3 <= 7) || (bS === 5 && p3 >= 4 && p3 <= 7) || (bS === 6 && (p3 === 6 || p3 === 7))));
+        if (bNeed) {
+            await armDeliver('banker', drawCard(isSq));
+            if (isSq) await waitReveal();
+        }
+        bS = calcScore(bCards);
     }
 
-    renderCards('player-cards', pCards);
-    renderCards('banker-cards', bCards);
-    document.getElementById('player-score').innerText = pScore;
-    document.getElementById('banker-score').innerText = bScore;
+    const totalBet = sumObj(confirmed);
+    let win = 0, code = 'T', resTxt = '和局';
+    if (pS > bS) {
+        code = 'P';
+        resTxt = '閒贏';
+        win += confirmed.player * 2;
+    } else if (bS > pS) {
+        code = 'B';
+        resTxt = '莊贏';
+        win += confirmed.banker * 1.95;
+        if (bS === 6) {
+            const o = bCards.length === 2 ? 12 : 20;
+            resTxt = `幸運6(1:${o})`;
+            win += confirmed.s6 * (o + 1);
+        }
+    } else {
+        win += confirmed.tie * 9 + confirmed.player + confirmed.banker;
+    }
 
-    let win = 0, code = 'T', text = '和局！';
-    if (pScore > bScore) { code = 'P'; text = '閒贏！'; win = bets.player * 2; }
-    else if (bScore > pScore) { code = 'B'; text = '莊贏！'; win = bets.banker * 1.95; }
-    else { win = bets.tie * 9 + bets.player + bets.banker; }
+    if (pCards[0].rank === pCards[1].rank) win += confirmed.ppair * 12;
+    if (bCards[0].rank === bCards[1].rank) win += confirmed.bpair * 12;
 
-    balance = Math.round(balance + win);
-    tables[currentTableIndex].history.push(code);
-    updateRoomRoad();
-    document.getElementById('message-banner').innerText = `${text} ${win > 0 ? `獲得 $${Math.round(win)}` : ''}`;
+    const netChange = win - totalBet;
+    db[curUser].balance = Math.round((db[curUser].balance + win) * 100) / 100;
+    db[curUser].totalNet = Math.round((db[curUser].totalNet + netChange) * 100) / 100;
+    await saveDB();
 
-    setTimeout(() => { bets = { player: 0, banker: 0, tie: 0 }; updateUI(); isDealing = false; document.getElementById('deal-btn').disabled = false; }, 1200);
+    updateUI();
+    document.getElementById('led-win').innerText = Math.floor(win);
+    tables[curTable].history.push(code);
+    renderRoad();
+    setMsg(`${resTxt}！贏得 ${Math.floor(win)} 分`);
+
+    await sleep(3000);
+    if (curUser) startRound();
 }
-
-function updateRoomRoad() {
-    document.getElementById('room-road').innerHTML = tables[currentTableIndex].history.slice(-10).map(res => `<div class="road-dot dot-${res}">${res === 'B' ? '莊' : res === 'P' ? '閒' : '和'}</div>`).join('');
-}
-
-renderLobby();
 </script>
 </body>
 </html>
