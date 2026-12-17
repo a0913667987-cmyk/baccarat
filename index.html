@@ -407,7 +407,10 @@ function toggleCommission() {
 async function syncFromCloud() {
     if (!cloudUrl) return;
     try {
-        const res = await fetch(cloudUrl);
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 1500);
+        const res = await fetch(cloudUrl, { signal: ctrl.signal });
+        clearTimeout(tid);
         const data = await res.json();
         if (data && data.admin) { db = data; localStorage.setItem('bac_users_db', JSON.stringify(db)); }
     } catch (e) {}
