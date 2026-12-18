@@ -1314,11 +1314,62 @@ async function runDealPhase() {
         await sleep(3200);
         document.getElementById('big-result-modal').style.display = 'none';
     }
+        if (!inLobby && needShuffleNow) {
+        await playShuffleCutAnim();
+        renderAllRoads();
+    }
     if (curUser) startRound();
     if (curUser && document.getElementById('lobby-modal').style.display === 'flex') openLobby();
 }
 
+async function playShuffleCutAnim() {
+    const m = document.getElementById('shuffle-modal');
+    const step = document.getElementById('shuf-step');
+    const bar = document.getElementById('shuf-bar');
+    const dl = document.getElementById('shuf-deck-l');
+    const dr = document.getElementById('shuf-deck-r');
+    const cut = document.getElementById('shuf-cut-card');
+    m.style.display = 'flex';
+    step.innerText = '1/3 正在全自動交錯洗牌 (8副牌 416張)...';
+    bar.style.width = '33%';
+    dl.style.transform = 'translateX(14px) rotate(-8deg)';
+    dr.style.transform = 'translateX(-14px) rotate(8deg)';
+    playSoftNote(440, 0.12, 0.06, 'triangle');
+    await sleep(900);
+
+    step.innerText = '2/3 正在插入黃色切牌卡並切牌...';
+    bar.style.width = '70%';
+    dl.style.transform = 'translateX(0) rotate(0deg)';
+    dr.style.transform = 'translateX(0) rotate(0deg)';
+    cut.style.transform = 'translateY(-14px) scale(1.15)';
+    playSoftNote(660, 0.12, 0.06, 'sine');
+    await sleep(900);
+
+    step.innerText = '3/3 放入發牌靴並執行銷牌，新靴開始！';
+    bar.style.width = '100%';
+    cut.style.transform = 'translateY(0) scale(1)';
+    playSoftNote(880, 0.15, 0.07, 'sine');
+    await sleep(850);
+    m.style.display = 'none';
+    bar.style.width = '0%';
+}
+
 syncFromCloud();
 </script>
+
+<div id="shuffle-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:1950;flex-direction:column;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:linear-gradient(180deg,#1e293b,#090d16);border:2px solid #facc15;border-radius:14px;padding:22px 26px;text-align:center;width:100%;max-width:340px;box-shadow:0 0 25px rgba(250,204,21,0.35);">
+        <div style="color:#facc15;font-size:1.15rem;font-weight:900;margin-bottom:4px;">8 副牌換靴作業</div>
+        <div id="shuf-step" style="color:#38bdf8;font-size:0.85rem;font-weight:bold;margin-bottom:16px;">正在自動洗牌中 (416張)...</div>
+        <div style="display:flex;justify-content:center;align-items:center;gap:10px;height:76px;margin-bottom:14px;position:relative;">
+            <div id="shuf-deck-l" class="p-card card-back-pattern" style="width:46px;height:68px;transition:transform 0.35s;"></div>
+            <div id="shuf-cut-card" style="width:6px;height:74px;background:#facc15;border-radius:3px;box-shadow:0 0 10px #fde047;transition:transform 0.4s;"></div>
+            <div id="shuf-deck-r" class="p-card card-back-pattern" style="width:46px;height:68px;transition:transform 0.35s;"></div>
+        </div>
+        <div style="width:100%;height:6px;background:#0f172a;border-radius:4px;overflow:hidden;">
+            <div id="shuf-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#eab308,#22c55e);transition:width 0.4s;"></div>
+        </div>
+    </div>
+</div>
 </body>
 </html>
