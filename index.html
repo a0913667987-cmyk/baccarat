@@ -801,8 +801,41 @@ function enterTable(idx) {
     document.getElementById('multitable-modal').style.display = 'none';
     renderBetBadges();
     renderAllRoads();
+    renderShoeTrack();
+}
+function quickNextRoom() {
+    const nextIdx = (curTable + 1) % tables.length;
+    enterTable(nextIdx);
+    playSoftNote(660, 0.08);
 }
 
+function renderShoeTrack() {
+    const t = tables[curTable];
+    if (!t) return;
+    const usedCards = Math.min(416, t.history.length * 5);
+    const cntEl = document.getElementById('shoe-used-cnt');
+    if (cntEl) cntEl.innerText = usedCards;
+
+    const track = document.getElementById('shoe-cards-track');
+    if (!track) return;
+    const suits = ['♠', '♥', '♣', '♦'];
+    const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    let html = '';
+    const startNo = Math.max(1, usedCards - 6);
+    for (let i = 0; i < 10; i++) {
+        const cardNo = startNo + i;
+        const label = String(cardNo).padStart(3, '0');
+        if (cardNo <= usedCards) {
+            const s = suits[(cardNo + curTable) % 4];
+            const r = ranks[(cardNo * 3 + curTable) % 13];
+            const isRed = (s === '♥' || s === '♦');
+            html += `<div class="sc-mini ${isRed ? 'red' : ''}"><div class="sc-num">${label}</div><div>${r}</div><div style="text-align:right;">${s}</div></div>`;
+        } else {
+            html += `<div class="sc-mini back"><div class="sc-num">${label}</div>黑峰</div>`;
+        }
+    }
+    track.innerHTML = html;
+}
 function pickChip(val, el) {
     selectedChip = val;
     document.querySelectorAll('.dg-chip').forEach(c => c.classList.remove('active'));
