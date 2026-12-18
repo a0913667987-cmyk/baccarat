@@ -1030,86 +1030,79 @@ function getDerivedRoad(cols, off) {
     }
     return list;
 }
+function renderGoodRoadList() {
+    const listEl = document.getElementById('gr-list-body');
+    if (!listEl) return;
 
-function buildGridMatrix(items, maxCols, maxRows) {
-    const grid = Array.from({ length: maxRows }, () => Array(maxCols).fill(null));
-    let col = 0, row = 0, lastVal = null;
-    items.forEach(it => {
-        const val = typeof it === 'string' ? it : it.res;
-        if (lastVal === null) {
-            col = 0; row = 0;
-        } else if (val === lastVal) {
-            if (row + 1 < maxRows && !grid[row + 1][col]) {
-                row++;
-            } else {
-                col++;
-            }
-        } else {
-            col++;
-            while (col < maxCols && grid[0][col]) col++;
-            row = 0;
-        }
-        if (col < maxCols) grid[row][col] = it;
-        lastVal = val;
+    const goodItems = [];
+    tables.forEach((t, i) => {
+        const cols = getBigRoadCols(t.history);
+        const tag = detectGoodRoad(cols);
+        if (tag) goodItems.push({ t, i, cols, tag });
     });
-    return grid;
-}
 
-function renderAllRoads() {
-    const hist = tables[curTable].history;
-    let cnt = { B: 0, P: 0, T: 0, BP: 0, PP: 0 };
-    hist.forEach(h => { cnt[h.res]++; if (h.bp) cnt.BP++; if (h.pp) cnt.PP++; });
-    document.getElementById('cnt-B').innerText = cnt.B;
-    document.getElementById('cnt-P').innerText = cnt.P;
-    document.getElementById('cnt-T').innerText = cnt.T;
-    document.getElementById('cnt-BP').innerText = cnt.BP;
-    document.getElementById('cnt-PP').innerText = cnt.PP;
-    document.getElementById('cnt-ALL').innerText = hist.length;
+    document.querySelectorAll('.goodroad-badge, #goodroad-modal span[style*="dc2626"]').forEach(el => {
+        el.innerText = goodItems.length;
+    });
 
-    const beadEl = document.getElementById('bead-road'); beadEl.innerHTML = '';
-    const recent36 = hist.slice(-36);
-    for (let i = 0; i < 36; i++) {
-        const c = document.createElement('div'); c.className = 'r-cell';
-        const d = recent36[i];
-        if (d) {
-            const dot = document.createElement('div'); dot.className = `bead-dot bg-${d.res}`;
-            dot.innerText = d.is6 ? '6' : (d.res === 'B' ? '庄' : (d.res === 'P' ? '闲' : '和'));
-            if (d.bp) dot.innerHTML += '<span class="dot-bp"></span>';
-            if (d.pp) dot.innerHTML += '<span class="dot-pp"></span>';
-            c.appendChild(dot);
-        }
-        beadEl.appendChild(c);
+    if (goodItems.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:45px 16px;font-size:0.9rem;font-weight:bold;">目前各廳暫無「長龍 / 單跳 / 一房兩廳 / 兩房兩廳」等好路牌型，請稍候開牌更新！</div>`;
+        return;
     }
 
-    const cols = getBigRoadCols(hist);
-    const bigMatrix = buildGridMatrix(cols.flat().slice(-90), 18, 6);
-    const bigEl = document.getElementById('big-road'); bigEl.innerHTML = '';
-    for (let r = 0; r < 6; r++) {
-        for (let c = 0; c < 18; c++) {
-            const cell = document.createElement('div'); cell.className = 'r-cell';
-            const it = bigMatrix[r][c];
-            if (it) {
-                cell.innerHTML = `<div class="big-hollow-${it.res}">${it.pts !== '' ? it.pts : ''}</div>${it.ties ? '<div class="tie-slash"></div>' : ''}`;
-            }
-            bigEl.appendChild(cell);
-        }
-    }
-
-    const renderSub = (id, list, cls) => {
-        const el = document.getElementById(id); el.innerHTML = '';
-        const mat = buildGridMatrix(list.slice(-60), 12, 6);
+    listEl.innerHTML = goodItems.map(({ t, i, cols, tag }) => {
+        const st = getSyncTableState(i);
+        const mat = buildBigRoadGrid(cols, 12, 6);
+        let gridHtml = '';
         for (let r = 0; r < 6; r++) {
             for (let c = 0; c < 12; c++) {
-                const cell = document.createElement('div'); cell.className = 'r-cell';
-                const v = mat[r][c];
-                if (v) cell.innerHTML = `<div class="${cls}-${v}"></div>`;
-                el.appendChild(cell);
+                const it = mat[r][c];
+                gridHtml += `<div style="border:0.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;">${it ? `<div class="big-hollow-${it.res}">${it.pts !== '' ? it.pts : ''}</div>${it.ties ? '<div class="tie-slash"></div>' : ''}` : ''}</div>`;
             }
         }
-    };
-    renderSub('eye-road', getDerivedRoad(cols, 1), 'eye');
-    renderSub('small-road', getDerivedRoad(cols, 2), 'sm');
-    renderSub('cockroach-road', getDerivedRoad(cols, 3), 'ck');
+
+        let dealBanner = '';
+        if (st.phase === 'DEALING') {
+            const h = getSyncHand(i, st.totalRound);
+            const pMini = h.p.map(c => `<span style="background:#fff;color:${c.red?'#dc2626':'#000'};padding:1px 4px;border-radius:3px;font-weight:900;font-size:0.7rem;">${c.rank}${c.suit}</span>`).join(' ');
+            const bMini = h.b.map(c => `<span style="background:#fff;color:${c.red?'#dc2626':'#000'};padding:1px 4px;border-radius:3px;font-weight:900;font-size:0.7rem;">${c.rank}${c.suit}</span>`).join(' ');
+            dealBanner = `<div style="position:absolute;inset:0;background:rgba(5,10,20,0.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">
+                <div style="color:#fde047;font-weight:900;font-size:0.85rem;"><span style="color:#38bdf8;">${h.pS} 閒</span> VS <span style="color:#f87171;">莊 ${h.bS}</span></div>
+                <div style="display:flex;gap:8px;"><div>${pMini}</div><div>${bMini}</div></div>
+            </div>`;
+        }
+
+        const pBet = t.bets.player || 0;
+        const bBet = t.bets.banker || 0;
+        const statusColor = st.phase === 'BETTING' ? '#4ade80' : (st.phase === 'SHUFFLING' ? '#facc15' : '#f87171');
+        const statusTxt = st.phase === 'BETTING' ? `${st.timeLeft}s` : (st.phase === 'SHUFFLING' ? '洗牌中' : '開牌中');
+
+        return `<div class="gr-card-item" style="background:#111827;border:1px solid #334155;border-radius:8px;overflow:hidden;" onclick="jumpToGoodTable(${i})">
+            <div style="background:#0f172a;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;border-bottom:1px solid #1e293b;">
+                <div><b style="color:#fde047;">${t.name}</b> <span style="color:#94a3b8;font-size:0.68rem;">限紅 50-5000</span></div>
+                <span style="color:${statusColor};font-weight:900;">${statusTxt}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:62% 38%;height:112px;">
+                <div style="background:#fff;position:relative;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(6,1fr);">
+                    ${gridHtml}
+                    ${dealBanner}
+                    <div style="position:absolute;bottom:2px;left:4px;background:rgba(15,23,42,0.88);color:#fde047;font-size:0.65rem;font-weight:bold;padding:1px 6px;border-radius:4px;">${tag}</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;background:#091326;">
+                    <div onclick="quickGoodRoadBet(${i}, 'player', event)" style="background:linear-gradient(180deg,#1d4ed8,#1e3a8a);border:1px solid #3b82f6;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;">
+                        <b style="color:#93c5fd;font-size:1.15rem;">閒</b>
+                        <span style="color:#cbd5e1;font-size:0.65rem;">1:1</span>
+                        ${pBet > 0 ? `<span style="margin-top:2px;background:#16a34a;color:#fff;font-size:0.65rem;font-weight:bold;padding:0 5px;border-radius:8px;">${pBet}</span>` : ''}
+                    </div>
+                    <div onclick="quickGoodRoadBet(${i}, 'banker', event)" style="background:linear-gradient(180deg,#b91c1c,#7f1d1d);border:1px solid #ef4444;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;">
+                        <b style="color:#fca5a5;font-size:1.15rem;">莊</b>
+                        <span style="color:#cbd5e1;font-size:0.65rem;">1:0.95</span>
+                        ${bBet > 0 ? `<span style="margin-top:2px;background:#16a34a;color:#fff;font-size:0.65rem;font-weight:bold;padding:0 5px;border-radius:8px;">${bBet}</span>` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
 }
 function askRoad(side) { renderAllRoads(side); setTimeout(() => renderAllRoads(null), 2200); }
 
@@ -1270,25 +1263,34 @@ function jumpToGoodTable(idx) {
         document.getElementById('vs-overlay').style.display = 'none';
     }
 }
-
 function renderGoodRoadList() {
     const listEl = document.getElementById('gr-list-body');
     if (!listEl) return;
-    listEl.innerHTML = tables.map((t, i) => {
-        const st = getSyncTableState(i);
-        const cols = getBigRoadCols(t.history);
-        const lastCol = cols[cols.length - 1] || [];
-        let tag = '單跳好路';
-        if (lastCol.length >= 4) tag = `${lastCol.length} 連${lastCol[0].res === 'B' ? '莊' : '閒'}`;
-        else if (cols.length >= 4 && cols.slice(-4).every(c => c.length === 1)) tag = '標準單跳';
-        else if (cols.length >= 3 && cols.slice(-3).every(c => c.length === 2)) tag = '兩房兩廳';
 
-        const mat = buildGridMatrix(cols.flat().slice(-54), 12, 6);
+    const goodItems = [];
+    tables.forEach((t, i) => {
+        const cols = getBigRoadCols(t.history);
+        const tag = detectGoodRoad(cols);
+        if (tag) goodItems.push({ t, i, cols, tag });
+    });
+
+    document.querySelectorAll('.goodroad-badge, #goodroad-modal span[style*="dc2626"]').forEach(el => {
+        el.innerText = goodItems.length;
+    });
+
+    if (goodItems.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:45px 16px;font-size:0.9rem;font-weight:bold;">目前各廳暫無「長龍 / 單跳 / 一房兩廳 / 兩房兩廳」等好路牌型，請稍候開牌更新！</div>`;
+        return;
+    }
+
+    listEl.innerHTML = goodItems.map(({ t, i, cols, tag }) => {
+        const st = getSyncTableState(i);
+        const mat = buildBigRoadGrid(cols, 12, 6);
         let gridHtml = '';
         for (let r = 0; r < 6; r++) {
             for (let c = 0; c < 12; c++) {
                 const it = mat[r][c];
-                gridHtml += `<div style="border:0.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;">${it ? `<div class="big-hollow-${it.res}">${it.pts !== '' ? it.pts : ''}</div>` : ''}</div>`;
+                gridHtml += `<div style="border:0.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;">${it ? `<div class="big-hollow-${it.res}">${it.pts !== '' ? it.pts : ''}</div>${it.ties ? '<div class="tie-slash"></div>' : ''}` : ''}</div>`;
             }
         }
 
@@ -1308,16 +1310,16 @@ function renderGoodRoadList() {
         const statusColor = st.phase === 'BETTING' ? '#4ade80' : (st.phase === 'SHUFFLING' ? '#facc15' : '#f87171');
         const statusTxt = st.phase === 'BETTING' ? `${st.timeLeft}s` : (st.phase === 'SHUFFLING' ? '洗牌中' : '開牌中');
 
-        return `<div class="gr-card-item" style="background:#111827;border:1px solid #334155;border-radius:8px;margin-bottom:8px;overflow:hidden;" onclick="jumpToGoodTable(${i})">
+        return `<div class="gr-card-item" style="background:#111827;border:1px solid #334155;border-radius:8px;overflow:hidden;" onclick="jumpToGoodTable(${i})">
             <div style="background:#0f172a;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;border-bottom:1px solid #1e293b;">
-                <div><b style="color:#fde047;">${t.name}</b> <span style="color:#94a3b8;font-size:0.68rem;">限紅 1-5000</span></div>
+                <div><b style="color:#fde047;">${t.name}</b> <span style="color:#94a3b8;font-size:0.68rem;">限紅 50-5000</span></div>
                 <span style="color:${statusColor};font-weight:900;">${statusTxt}</span>
             </div>
             <div style="display:grid;grid-template-columns:62% 38%;height:112px;">
                 <div style="background:#fff;position:relative;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(6,1fr);">
                     ${gridHtml}
                     ${dealBanner}
-                    <div style="position:absolute;bottom:2px;left:4px;background:rgba(15,23,42,0.85);color:#fde047;font-size:0.65rem;font-weight:bold;padding:1px 6px;border-radius:4px;">${tag}</div>
+                    <div style="position:absolute;bottom:2px;left:4px;background:rgba(15,23,42,0.88);color:#fde047;font-size:0.65rem;font-weight:bold;padding:1px 6px;border-radius:4px;">${tag}</div>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;background:#091326;">
                     <div onclick="quickGoodRoadBet(${i}, 'player', event)" style="background:linear-gradient(180deg,#1d4ed8,#1e3a8a);border:1px solid #3b82f6;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;">
