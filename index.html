@@ -1700,10 +1700,12 @@ syncFromCloud();
         </div>
     </div>
 </div>
-    <script>
+<script>
 setInterval(async function() {
     const admModal = document.getElementById('admin-modal');
     if (!admModal || admModal.style.display === 'none') return;
+    const active = document.activeElement;
+    if (active && admModal.contains(active) && active.tagName === 'INPUT') return;
     try {
         if (typeof syncFromCloud === 'function') await syncFromCloud();
         if (typeof db === 'object' && db) {
@@ -1716,7 +1718,7 @@ setInterval(async function() {
             if (typeof renderAdminList === 'function') renderAdminList();
         }
     } catch (e) {}
-}, 1500);
+}, 2500);
 </script>
 </body>
 </html>
