@@ -467,12 +467,24 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 </div>
 </div>
 </div>
-
 <div id="lobby-modal">
 <div class="lobby-wrap">
-<div class="lobby-top">
-<b style="color:#facc15;font-size:1.05rem;">黑峰娛樂 · 尊爵選房大廳</b>
-<button class="top-btn" style="background:#dc2626;border:none;padding:5px 12px;" onclick="document.getElementById('lobby-modal').style.display='none'">返回牌桌</button>
+<div class="lobby-top" style="padding:8px 10px;gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#facc15,#a16207);display:flex;align-items:center;justify-content:center;color:#000;font-weight:900;font-size:1.1rem;border:1.5px solid #fef08a;">黑峰</div>
+        <div style="line-height:1.35;">
+            <div style="color:#f8fafc;font-weight:bold;font-size:0.85rem;">👤 <span id="lb-user-name">會員</span></div>
+            <div style="color:#facc15;font-weight:900;font-size:0.85rem;">🪙 <span id="lb-user-bal">0.00</span></div>
+        </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;">
+        <button class="top-btn" style="font-size:0.95rem;padding:4px 8px;border-color:#facc15;color:#facc15;" onclick="openReport()" title="遊戲報表">☰</button>
+        <button id="lb-admin-btn" class="top-btn" style="display:none;background:#16a34a;border:none;padding:5px 8px;font-weight:bold;" onclick="openAdmin()">後台</button>
+        <button class="top-btn" style="background:#dc2626;border:none;padding:5px 9px;font-weight:bold;" onclick="document.getElementById('lobby-modal').style.display='none'">返回牌桌</button>
+    </div>
+</div>
+<div style="background:#141210;color:#fde047;font-size:0.7rem;padding:4px 10px;border-bottom:1px solid #3f3f46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+    👑 黑峰娛樂溫馨提示：皇家機械臂公平發牌，祝您手氣長虹、連贏不斷！
 </div>
 <div class="lobby-grid" id="lobby-grid"></div>
 </div>
@@ -638,15 +650,19 @@ function logoutUser() {
     document.getElementById('inp-pass').value = '';
     document.getElementById('auth-msg').innerText = '';
 }
-
 function updateUI() {
     if (!curUser || !db[curUser]) return;
     const bal = Math.floor(db[curUser].balance * 100) / 100;
     document.getElementById('led-bal').innerText = bal;
     const mtBal = document.getElementById('mt-bal');
     if (mtBal) mtBal.innerText = bal;
+    const lbUser = document.getElementById('lb-user-name');
+    const lbBal = document.getElementById('lb-user-bal');
+    const lbAdm = document.getElementById('lb-admin-btn');
+    if (lbUser) lbUser.innerText = curUser;
+    if (lbBal) lbBal.innerText = bal.toFixed(2);
+    if (lbAdm) lbAdm.style.display = (curUser === 'admin' && db[curUser].isAdmin) ? 'inline-block' : 'none';
 }
-
 function openAdmin() {
     if (curUser !== 'admin' || !db[curUser] || !db[curUser].isAdmin) {
         alert('權限不足：僅限管理員帳號開啟後台！');
@@ -929,6 +945,7 @@ function renderAllRoads(askSide = null) {
 function askRoad(side) { renderAllRoads(side); setTimeout(() => renderAllRoads(null), 2200); }
 
 function openLobby() {
+    updateUI();
     document.getElementById('lobby-modal').style.display = 'flex';
     document.getElementById('lobby-grid').innerHTML = tables.map((t, i) => {
         const cols = getBigRoadCols(t.history).slice(-12);
@@ -940,9 +957,9 @@ function openLobby() {
             }
         }
         return `<div class="lobby-card" onclick="enterTable(${i})">
-            <div class="lb-card-head"><b style="color:#fde047;">${t.name}</b><span style="color:#4ade80;">${phase==='BETTING'?timeLeft+'s':'開牌'}</span></div>
+            <div class="lb-card-head"><b style="color:#fde047;">${t.name}</b><span style="color:${phase==='BETTING'?'#4ade80':'#f87171'};font-weight:bold;">${phase==='BETTING'?timeLeft+'s':'開牌中'}</span></div>
             <div class="lb-card-body">
-                <div class="lb-art-box" style="background:linear-gradient(135deg,#27272a,#09090b);display:flex;align-items:center;justify-content:center;color:#facc15;font-weight:900;">0${i+1}<div class="lb-name-plate">皇家機械臂</div></div>
+                <div class="lb-art-box" style="background:linear-gradient(135deg,#27272a,#09090b);display:flex;align-items:center;justify-content:center;color:#facc15;font-weight:900;">${String(i+1).padStart(2,'0')}<div class="lb-name-plate">皇家機械臂</div></div>
                 <div class="lb-road-box"><div class="lb-road">${cells}</div></div>
             </div>
         </div>`;
