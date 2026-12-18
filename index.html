@@ -556,6 +556,7 @@ function toggleCommission() {
 }
 
 async function syncFromCloud() {
+        if (typeof isSettling !== 'undefined' && isSettling) return;
     if (!cloudUrl) return;
     try {
         const ctrl = new AbortController();
