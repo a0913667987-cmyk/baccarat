@@ -286,30 +286,34 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 </div>
 
 <div class="stage-area">
+<div class="stage-area">
     <div class="robot-arm-mini" title="皇家機械臂">
         <div id="robot-joint" class="robot-joint"><div class="robot-boom"></div></div>
     </div>
-        <div class="slots-6-wrap">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <div style="color:#38bdf8;font-size:0.65rem;font-weight:900;letter-spacing:1px;">闲 PLAYER</div>
+    <div class="slots-6-wrap">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <div style="color:#38bdf8;font-size:0.62rem;font-weight:900;">闲 PLAYER</div>
             <div class="slots-side" id="p-slots">
+                <div class="card-slot horiz" id="p-slot-2"></div>
                 <div class="card-slot" id="p-slot-0"></div>
                 <div class="card-slot" id="p-slot-1"></div>
-                <div class="card-slot" id="p-slot-2"></div>
             </div>
         </div>
         <div class="slots-divider"></div>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <div style="color:#f87171;font-size:0.65rem;font-weight:900;letter-spacing:1px;">庄 BANKER</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <div style="color:#f87171;font-size:0.62rem;font-weight:900;">庄 BANKER</div>
             <div class="slots-side" id="b-slots">
                 <div class="card-slot" id="b-slot-0"></div>
                 <div class="card-slot" id="b-slot-1"></div>
-                <div class="card-slot" id="b-slot-2"></div>
+                <div class="card-slot horiz" id="b-slot-2"></div>
             </div>
         </div>
     </div>
     <div id="timer-ring" class="timer-ring">15</div>
-    <div class="shoe-dispenser">SHOE</div>
+    <div class="dg-acrylic-shoe" title="DG發牌靴">
+        <div class="dg-shoe-stack"></div>
+        <div class="dg-shoe-lip"></div>
+    </div>
 </div>
 <div class="sub-bar">
         <button onclick="openLimitModal()" style="background:rgba(202,138,4,0.2);border:1px solid #ca8a04;color:#fde047;border-radius:5px;padding:2px 8px;font-size:0.7rem;font-weight:bold;cursor:pointer;">限紅: 50-5000 ▾</button>
