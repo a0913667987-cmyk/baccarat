@@ -442,78 +442,28 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 </div>
 
 <div id="helper-fab"><span>好路</span>推薦</div>
-const BET_LIMITS = {
-    player: { min: 50, max: 5000, label: '閒' },
-    banker: { min: 50, max: 5000, label: '莊' },
-    tie:    { min: 10, max: 888,  label: '和局' },
-    s6:     { min: 10, max: 666,  label: '幸運6' },
-    ppair:  { min: 10, max: 500,  label: '閒對' },
-    bpair:  { min: 10, max: 500,  label: '莊對' }
-};
-
-function openLimitModal() {
-    document.getElementById('limit-modal').style.display = 'flex';
-}
-
-function stageBet(side) {
-    if (phase !== 'BETTING') return;
-    if (!curUser || !db[curUser]) return;
-    const lim = BET_LIMITS[side];
-    const alreadyStaged = sumObj(pending);
-    const availBal = Math.max(0, Math.floor(db[curUser].balance - alreadyStaged));
-    if (availBal <= 0) { alert('餘額已全數押上（歐硬）或餘額不足！'); return; }
-
-    const curSideTotal = (confirmed[side] || 0) + (pending[side] || 0);
-    const roomLeftInLimit = Math.max(0, lim.max - curSideTotal);
-    if (roomLeftInLimit <= 0) { alert(`${lim.label}已達最高限紅 (${lim.max})！`); return; }
-
-    let addAmt = selectedChip;
-    if (addAmt > availBal) addAmt = availBal;
-    if (addAmt > roomLeftInLimit) addAmt = roomLeftInLimit;
-
-    pending[side] = (pending[side] || 0) + addAmt;
-    tables[curTable].pend = { ...pending };
-    renderBetBadges();
-    updateActionBtn();
-    playSoftNote(740, 0.06);
-}
-
-function confirmBet() {
-    if (phase !== 'BETTING') return;
-    const addTotal = sumObj(pending);
-    if (addTotal <= 0) return;
-    if (!curUser || !db[curUser]) return;
-
-    for (const side of Object.keys(pending)) {
-        if (pending[side] > 0) {
-            const lim = BET_LIMITS[side];
-            const finalSide = (confirmed[side] || 0) + pending[side];
-            if (finalSide < lim.min) {
-                alert(`${lim.label}最低限紅為 ${lim.min}（目前僅押 ${finalSide}）！`);
-                return;
-            }
-            if (finalSide > lim.max) {
-                alert(`${lim.label}最高限紅為 ${lim.max}！`);
-                return;
-            }
-        }
-    }
-
-    if (db[curUser].balance < addTotal) { alert('餘額不足！'); return; }
-    db[curUser].balance = Math.round((db[curUser].balance - addTotal) * 100) / 100;
-    for (const k of Object.keys(pending)) {
-        confirmed[k] = (confirmed[k] || 0) + pending[k];
-        pending[k] = 0;
-    }
-    tables[curTable].bets = { ...confirmed };
-    tables[curTable].pend = { ...pending };
-    saveDB();
-    updateUI();
-    renderBetBadges();
-    updateActionBtn();
-    playSoftNote(980, 0.1);
-}
-
+<div id="limit-modal" class="modal-mask" style="display:none;background:rgba(5,8,15,0.88);z-index:120;" onclick="if(event.target===this)this.style.display='none'">
+    <div style="width:100%;max-width:460px;padding:18px 20px;color:#fff;position:relative;">
+        <button onclick="document.getElementById('limit-modal').style.display='none'" style="position:absolute;top:10px;right:16px;background:none;border:none;color:#e2e8f0;font-size:1.4rem;font-weight:bold;cursor:pointer;">✕</button>
+        <div style="text-align:center;font-size:1.25rem;font-weight:900;color:#eab308;margin-bottom:4px;">限紅</div>
+        <div style="text-align:center;font-size:0.8rem;color:#cbd5e1;margin-bottom:12px;">請選擇限紅</div>
+        <div style="display:flex;justify-content:center;margin-bottom:18px;">
+            <div style="background:linear-gradient(180deg,#715822,#4a3813);border:1.5px solid #ca8a04;color:#fde047;font-weight:900;font-size:1rem;padding:8px 36px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.6);">50-5000</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:8px 4px;border-bottom:1px solid #334155;color:#94a3b8;font-size:0.85rem;font-weight:bold;">
+            <div>下注類型</div><div style="text-align:center;">賠率</div><div style="text-align:right;">限紅</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:11px;padding-top:10px;font-size:0.95rem;font-weight:bold;">
+            <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;"><span>莊(免傭)</span><span style="text-align:center;">1:1</span><span style="text-align:right;color:#fde047;">50-5000</span></div>
+            <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;"><span>莊</span><span style="text-align:center;">1:0.95</span><span style="text-align:right;color:#fde047;">50-5000</span></div>
+            <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;"><span>閒</span><span style="text-align:center;">1:1</span><span style="text-align:right;color:#fde047;">50-5000</span></div>
+            <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;"><span>和</span><span style="text-align:center;">1:8</span><span style="text-align:right;color:#fde047;">10-888</span></div>
+            <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;"><span>幸運6</span><span style="text-align:center;">1:12~20</span><span style="text-align:right;color:#fde047;">10-666</span></div>
+            <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;"><span>莊對</span><span style="text-align:center;">1:11</span><span style="text-align:right;color:#fde047;">10-500</span></div>
+            <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;"><span>閒對</span><span style="text-align:center;">1:11</span><span style="text-align:right;color:#fde047;">10-500</span></div>
+        </div>
+    </div>
+</div>
     <div id="goodroad-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeGoodRoad()">
     <div class="gr-drawer-box">
         <div class="gr-drawer-head">
