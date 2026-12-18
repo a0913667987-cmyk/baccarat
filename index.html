@@ -726,7 +726,7 @@ async function adminResetStats(u) {
     renderAdminList();
     updateUI();
 }
-const adminDel = adminDeleteUser;
+function adminDel(u) { return adminDeleteUser(u); }
 async function adminDeleteUser(u) {
     if (u === 'admin') return;
     if (!confirm(`⚠️ 確定要永久刪除帳號「${u}」嗎？刪除後無法恢復！`)) return;
