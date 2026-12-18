@@ -1265,20 +1265,25 @@ async function runDealPhase() {
     const pp = pCards[0].rank === pCards[1].rank, bp = bCards[0].rank === bCards[1].rank;
     if (pp) win += confirmed.ppair * 12;
     if (bp) win += confirmed.bpair * 12;
-    lastBet = { ...confirmed };
+        lastBet = { ...confirmed };
+    let needShuffleNow = false;
+    if (tables[curTable].history.length >= 65) {
+        tables[curTable].history = [];
+        needShuffleNow = true;
+    }
     tables[curTable].history.push({ res: code, is6, bp, pp });
 
     tables.forEach((t, idx) => {
         if (idx === curTable) return;
         const mBet = sumObj(t.bets);
         const sim = settleOneHand(t.bets, t.noComm);
+        if (t.history.length >= 65) t.history = [];
         t.history.push({ res: sim.code, is6: sim.is6, bp: sim.bp, pp: sim.pp });
         if (mBet > 0) {
             totalBet += mBet; win += sim.win;
             t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
         }
     });
-
     const netChange = win - totalBet;
     db[curUser].balance = Math.round((db[curUser].balance + win) * 100) / 100;
     db[curUser].totalNet = Math.round((db[curUser].totalNet + netChange) * 100) / 100;
