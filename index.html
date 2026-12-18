@@ -766,17 +766,19 @@ function toggleBGM() {
     btn.style.color = bgmOn ? '#4ade80' : '#cbd5e1';
     if (bgmOn) playSoftNote(520, 0.12);
 }
-
 function initTables() {
     if (tables.length === 0) {
         for (let i = 0; i < 10; i++) {
             let hist = [];
-            for (let r = 0; r < 14 + (i % 8); r++) {
+            const initRounds = (i === 2) ? 62 : (12 + (i * 5) % 45);
+            for (let r = 0; r < initRounds; r++) {
                 const sim = settleOneHand({}, false);
                 hist.push({ res: sim.code, is6: sim.is6, bp: sim.bp, pp: sim.pp });
             }
             tables.push({
                 id: i, name: ROOMS[i], history: hist, noComm: false,
+                timeLeft: 15 - (i % 7) * 2,
+                phase: 'BETTING',
                 bets: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 },
                 pend: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 }
             });
@@ -785,7 +787,6 @@ function initTables() {
     enterTable(0);
     startRound();
 }
-
 function enterTable(idx) {
     curTable = idx;
     const t = tables[curTable];
@@ -977,7 +978,7 @@ function openLobby() {
             }
         }
         return `<div class="lobby-card" onclick="enterTable(${i})">
-            <div class="lb-card-head"><b style="color:#fde047;">${t.name}</b><span style="color:${phase==='BETTING'?'#4ade80':'#f87171'};font-weight:bold;">${phase==='BETTING'?timeLeft+'s':'開牌中'}</span></div>
+                            <div class="lb-card-head"><b style="color:#fde047;">${t.name}</b><span style="color:${t.phase==='BETTING'?'#4ade80':(t.phase==='SHUFFLING'?'#facc15':'#f87171')};font-weight:bold;">${t.phase==='BETTING'?t.timeLeft+'s':(t.phase==='SHUFFLING'?'洗牌中':'開牌中')}</span></div>
             <div class="lb-card-body">
                 <div class="lb-art-box" style="background:linear-gradient(135deg,#27272a,#09090b);display:flex;align-items:center;justify-content:center;color:#facc15;font-weight:900;">${String(i+1).padStart(2,'0')}<div class="lb-name-plate">皇家機械臂</div></div>
                 <div class="lb-road-box"><div class="lb-road">${cells}</div></div>
@@ -1003,7 +1004,7 @@ function renderMultiList() {
             }
         }
         return `<div class="mt-row">
-            <div class="mt-row-head"><b>${t.name}</b><div><span style="color:#4ade80;margin-right:8px;">${phase==='BETTING'?timeLeft+'s':'開牌'}</span><button class="mt-enter-btn" onclick="enterTable(${i})">進桌</button></div></div>
+                        <div class="mt-row-head"><b>${t.name}</b><div><span style="color:${t.phase==='BETTING'?'#4ade80':(t.phase==='SHUFFLING'?'#facc15':'#f87171')};font-weight:bold;margin-right:8px;">${t.phase==='BETTING'?t.timeLeft+'s':(t.phase==='SHUFFLING'?'洗牌中':'開牌中')}</span><button class="mt-enter-btn" onclick="enterTable(${i})">進桌</button></div></div>
             <div class="mt-row-body">
                 <div class="mt-road" onclick="enterTable(${i})">${cells}</div>
                 <div class="mt-bets">
