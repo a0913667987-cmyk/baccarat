@@ -1406,11 +1406,11 @@ function renderHands() {
         const bEl = document.getElementById('b-slot-' + i);
         if (pEl) {
             const c = pCards[i];
-            pEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card card-back-pattern hidden" onclick="openSqModal(pCards[${i}])"></div>` : `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
+            pEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card card-fly-in card-back-pattern hidden" onclick="openSqModal(pCards[${i}])"></div>` : `<div class="p-card card-fly-in ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
         }
         if (bEl) {
             const c = bCards[i];
-            bEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card card-back-pattern hidden" onclick="openSqModal(bCards[${i}])"></div>` : `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
+            bEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card card-fly-in card-back-pattern hidden" onclick="openSqModal(bCards[${i}])"></div>` : `<div class="p-card card-fly-in ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
         }
     }
 }
@@ -1579,8 +1579,7 @@ async function runDealPhase(syncRoundId) {
     const resTxt = code === 'P' ? '闲赢' : (code === 'B' ? (is6 ? '庄赢 (幸运6)' : '庄赢') : '和局');
 
     lastBet = { ...confirmed };
-    curT.history.push({ res: code, is6, bp, pp });
-    curT.lastSyncRound = syncRoundId + 1;
+        curT.history.push({ res: code, pts: Math.max(pS, bS), is6, bp, pp });
     await settleUserMoney(totalBet, win);
     document.getElementById('led-win').innerText = Math.floor(win);
     renderAllRoads(); renderShoeTrack();
