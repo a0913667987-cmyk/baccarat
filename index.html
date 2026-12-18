@@ -1486,24 +1486,26 @@ function renderHands() {
 }
 function revealSide(side) { (side === 'player' ? pCards : bCards).forEach(c => c.hidden = false); renderHands(); }
 function revealAll() { revealSide('player'); revealSide('banker'); document.getElementById('sq-bar').style.display = 'none'; }
-
+let curDealToken = 0;
 async function armDeliver(side, card) {
+    const myToken = curDealToken;
     const joint = document.getElementById('robot-joint');
     if (joint) {
         joint.className = 'robot-joint grab-shoe';
         playSoftNote(280, 0.08, 0.05, 'sawtooth');
-        await sleep(220);
+        await sleep(160);
+        if (myToken !== curDealToken) return;
         joint.className = 'robot-joint ' + (side === 'player' ? 'deal-player' : 'deal-banker');
         playSoftNote(580, 0.07, 0.06, 'sine');
-        await sleep(200);
+        await sleep(160);
     }
+    if (myToken !== curDealToken) return;
     card.isNew = true;
     (side === 'player' ? pCards : bCards).push(card);
     renderHands();
-    await sleep(650);
+    await sleep(450);
     if (joint) joint.className = 'robot-joint';
 }
-
 function needBankerDraw(bS, p3) {
     if (p3 === -1) return bS <= 5;
     if (bS <= 2) return true;
@@ -1565,7 +1567,7 @@ function startRound() {
         if (curSt.phase === 'BETTING') {
             if (curT.lastSyncRound !== curSt.totalRound) {
                 rebuildSyncHistory(curT, curTable, curSt.totalRound);
-                pCards = []; bCards = []; renderHands();
+                                curDealToken++; pCards = []; bCards = []; renderHands();
                 pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
                 confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
                 curT.bets = { ...confirmed }; curT.pend = { ...pending };
