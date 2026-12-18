@@ -1665,11 +1665,14 @@ async function runDealPhase(syncRoundId) {
     if (sqMode) { await sleep(1500); revealAll(); }
 
     const { pS, bS, code, is6, bp, pp } = h;
-        const totalBet = sumObj(handBets);
-    const win = calcHandWin(handBets, h, isNoCommission);
-    lastBet = { ...handBets };
-        curT.history.push({ res: code, pts: Math.max(pS, bS), is6, bp, pp });
-    await settleUserMoney(totalBet, win);
+            const locked = (window.__realHandBets && window.__realHandBets.round === syncRoundId) ? window.__realHandBets.bets : handBets;
+    window.__realHandBets = null;
+    const totalBet = sumObj(locked);
+    const win = calcHandWin(locked, h, isNoCommission);
+    lastBet = { ...locked };
+    curT.history.push({ res: code, pts: Math.max(pS, bS), is6, bp, pp });
+    if (totalBet > 0) await settleUserMoney(totalBet, win);
+
     document.getElementById('led-win').innerText = Math.floor(win);
     renderAllRoads(); renderShoeTrack();
 
@@ -1741,73 +1744,5 @@ syncFromCloud();
         </div>
     </div>
 </div>
-    <script>
-(function() {
-    let lockedBets = null;
-    let lockedRound = -1;
-    let paidRound = -1;
-
-    // 1. 直接監聽「確定」按鈕點擊，在扣分前 0.01 秒精準抓下每個格子的下注金額
-    document.addEventListener('click', function(e) {
-        const btn = e.target.closest('button');
-        if (!btn || !btn.innerText || !btn.innerText.includes('確定')) return;
-        if (typeof curTable === 'undefined' || typeof getSyncTableState !== 'function') return;
-
-        const st = getSyncTableState(curTable);
-        const snap = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-        ['player', 'banker', 'tie', 'ppair', 'bpair', 's6'].forEach(k => {
-            const pVal = (typeof pending === 'object' && pending) ? (Number(pending[k]) || 0) : 0;
-            const cVal = (typeof confirmed === 'object' && confirmed) ? (Number(confirmed[k]) || 0) : 0;
-            snap[k] = pVal + cVal;
-        });
-
-        const total = Object.values(snap).reduce((a, b) => a + b, 0);
-        if (total > 0) {
-            lockedRound = st.totalRound;
-            lockedBets = snap;
-        }
-    }, true);
-
-    // 2. 開牌結算時，直接用鎖定下來的 lockedBets 計算賠率並強制入帳
-    setInterval(async function() {
-        if (!lockedBets || typeof curUser === 'undefined' || !curUser) return;
-        if (typeof getSyncTableState !== 'function' || typeof curTable === 'undefined') return;
-
-        const st = getSyncTableState(curTable);
-        if (st.phase === 'DEALING' && paidRound !== st.totalRound && lockedRound === st.totalRound) {
-            paidRound = st.totalRound;
-            const betsToPay = { ...lockedBets };
-            lockedBets = null;
-
-            const h = getSyncHand(curTable, st.totalRound);
-            const noComm = (typeof isNoCommission !== 'undefined') ? isNoCommission : false;
-            let win = 0;
-            if (betsToPay.player > 0) {
-                if (h.code === 'P') win += betsToPay.player * 2;
-                else if (h.code === 'T') win += betsToPay.player;
-            }
-            if (betsToPay.banker > 0) {
-                if (h.code === 'B') win += betsToPay.banker * (noComm ? (h.is6 ? 1.5 : 2) : 1.95);
-                else if (h.code === 'T') win += betsToPay.banker;
-            }
-            if (betsToPay.tie > 0 && h.code === 'T') win += betsToPay.tie * 9;
-            if (betsToPay.ppair > 0 && h.pp) win += betsToPay.ppair * 12;
-            if (betsToPay.bpair > 0 && h.bp) win += betsToPay.bpair * 12;
-            if (betsToPay.s6 > 0 && h.is6) win += betsToPay.s6 * (h.b.length === 2 ? 13 : 21);
-
-            await new Promise(r => setTimeout(r, 3200));
-            if (win > 0 && typeof db === 'object' && db[curUser]) {
-                if (typeof isSettling !== 'undefined') isSettling = true;
-                db[curUser].balance = Math.round(((db[curUser].balance || 0) + win) * 100) / 100;
-                if (typeof updateUI === 'function') updateUI();
-                const winEl = document.getElementById('led-win');
-                if (winEl) winEl.innerText = Math.floor(win);
-                if (typeof saveDB === 'function') await saveDB();
-                if (typeof isSettling !== 'undefined') isSettling = false;
-            }
-        }
-    }, 250);
-})();
-</script>
 </body>
 </html>
