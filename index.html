@@ -673,7 +673,7 @@ function renderAdminList() {
         const info = db[u];
         const totalIn = Number(info.totalIn || 0);
         const bal = Number(info.balance || 0);
-        const net = Math.round((bal - totalIn) * 100) / 100;
+        const net = Math.round(Number(info.totalNet || 0) * 100) / 100;
         const netColor = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#e2e8f0');
         const netSign = net > 0 ? '+' : '';
                 return `<div class="user-row">
