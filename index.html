@@ -779,16 +779,34 @@ function initTables() {
 function enterTable(idx) {
     curTable = idx;
     const t = tables[curTable];
-    document.getElementById('room-name-badge').innerText = t.name;
-        document.getElementById('top-room-title').innerText = t.name;
+    const st = getSyncTableState(idx);
+    rebuildSyncHistory(t, idx, st.totalRound);
+    document.getElementById('room-name-badge').innerText = `${t.name} | 限紅: 莊閒和5000 / 對子幸6 500`;
+    document.getElementById('top-room-title').innerText = t.name;
     isNoCommission = t.noComm;
-    document.getElementById('nocomm-pill').className = isNoCommission ? 'sw-pill on' : 'sw-pill';
-    document.getElementById('banker-odds-lbl').innerText = isNoCommission ? '1:1 (6點0.5)' : '1:0.95';
+    document.getElementById('nocomm-pill').classList.toggle('on', isNoCommission);
+    document.getElementById('banker-odds-lbl').innerText = isNoCommission ? '1:1 (6點半)' : '1:0.95';
     confirmed = { ...t.bets };
     pending = { ...t.pend };
     document.getElementById('lobby-modal').style.display = 'none';
     document.getElementById('multitable-modal').style.display = 'none';
+    document.getElementById('vs-overlay').style.display = 'none';
+    pCards = []; bCards = []; renderHands();
+
+    const ring = document.getElementById('timer-ring');
+    if (st.phase === 'BETTING') {
+        ring.className = 'timer-ring';
+        ring.innerText = st.timeLeft;
+    } else if (st.phase === 'DEALING') {
+        ring.className = 'timer-ring dealing';
+        ring.innerText = '開牌中';
+    } else {
+        ring.className = 'timer-ring dealing';
+        ring.innerText = '洗牌中';
+    }
+
     renderBetBadges();
+    updateActionBtn();
     renderAllRoads();
     renderShoeTrack();
 }
