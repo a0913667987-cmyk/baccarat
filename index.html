@@ -1700,5 +1700,23 @@ syncFromCloud();
         </div>
     </div>
 </div>
+    <script>
+setInterval(async function() {
+    const admModal = document.getElementById('admin-modal');
+    if (!admModal || admModal.style.display === 'none') return;
+    try {
+        if (typeof syncFromCloud === 'function') await syncFromCloud();
+        if (typeof db === 'object' && db) {
+            Object.keys(db).forEach(u => {
+                const info = db[u];
+                const topup = Number(info.totalTopup || 0);
+                const bal = Number(info.balance || 0);
+                info.totalWin = bal - topup;
+            });
+            if (typeof renderAdminList === 'function') renderAdminList();
+        }
+    } catch (e) {}
+}, 1500);
+</script>
 </body>
 </html>
