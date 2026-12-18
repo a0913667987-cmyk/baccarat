@@ -1404,11 +1404,15 @@ function renderHands() {
         const bEl = document.getElementById('b-slot-' + i);
         if (pEl) {
             const c = pCards[i];
-            pEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card card-fly-in card-back-pattern hidden" onclick="openSqModal(pCards[${i}])"></div>` : `<div class="p-card card-fly-in ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
+            const fly = (c && c.isNew) ? 'card-fly-in' : '';
+            if (c) c.isNew = false;
+            pEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card ${fly} card-back-pattern hidden" onclick="openSqModal(pCards[${i}])"></div>` : `<div class="p-card ${fly} ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
         }
         if (bEl) {
             const c = bCards[i];
-            bEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card card-fly-in card-back-pattern hidden" onclick="openSqModal(bCards[${i}])"></div>` : `<div class="p-card card-fly-in ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
+            const fly = (c && c.isNew) ? 'card-fly-in' : '';
+            if (c) c.isNew = false;
+            bEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card ${fly} card-back-pattern hidden" onclick="openSqModal(bCards[${i}])"></div>` : `<div class="p-card ${fly} ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
         }
     }
 }
@@ -1420,14 +1424,15 @@ async function armDeliver(side, card) {
     if (joint) {
         joint.className = 'robot-joint grab-shoe';
         playSoftNote(280, 0.08, 0.05, 'sawtooth');
-        await sleep(180);
+        await sleep(220);
         joint.className = 'robot-joint ' + (side === 'player' ? 'deal-player' : 'deal-banker');
         playSoftNote(580, 0.07, 0.06, 'sine');
         await sleep(200);
     }
+    card.isNew = true;
     (side === 'player' ? pCards : bCards).push(card);
     renderHands();
-    await sleep(140);
+    await sleep(650);
     if (joint) joint.className = 'robot-joint';
 }
 
