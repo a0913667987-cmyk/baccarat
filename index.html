@@ -700,21 +700,79 @@ function toggleBGM() {
     if (bgmOn) playSoftNote(520, 0.12);
 }
 function initTables() {
+    function seededRand(seed) {
+    let x = Math.sin(seed * 9999.91) * 10000;
+    return x - Math.floor(x);
+}
+
+function getSyncHand(tableIdx, roundId) {
+    const suits = ['♠', '♥', '♣', '♦'];
+    const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    let step = 1;
+    const draw = () => {
+        const r1 = seededRand(tableIdx * 1000003 + roundId * 97 + step++);
+        const r2 = seededRand(tableIdx * 1000003 + roundId * 97 + step++);
+        const idx = Math.floor(r1 * 13);
+        const s = suits[Math.floor(r2 * 4)];
+        const val = idx < 9 ? (idx + 1) : 0;
+        return { suit: s, rank: ranks[idx], val: val, red: (s === '♥' || s === '♦'), hidden: false };
+    };
+    const p = [draw(), draw()], b = [draw(), draw()];
+    let pS = (p[0].val + p[1].val) % 10, bS = (b[0].val + b[1].val) % 10;
+    if (pS < 8 && bS < 8) {
+        let p3 = null;
+        if (pS <= 5) { p3 = draw(); p.push(p3); pS = (pS + p3.val) % 10; }
+        if (!p3) {
+            if (bS <= 5) { b.push(draw()); bS = (bS + b[2].val) % 10; }
+        } else {
+            const v = p3.val;
+            if (bS <= 2 || (bS === 3 && v !== 8) || (bS === 4 && v >= 2 && v <= 7) || (bS === 5 && v >= 4 && v <= 7) || (bS === 6 && (v === 6 || v === 7))) {
+                b.push(draw()); bS = (bS + b[2].val) % 10;
+            }
+        }
+    }
+    const code = pS > bS ? 'P' : (bS > pS ? 'B' : 'T');
+    return { p, b, pS, bS, code, is6: (code === 'B' && bS === 6), bp: b[0].rank === b[1].rank, pp: p[0].rank === p[1].rank };
+}
+
+function getSyncTableState(idx) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const offset = idx * 2;
+    const totalRound = Math.floor((nowSec + offset) / 20);
+    const secInRound = (nowSec + offset) % 20;
+    const shoeRound = totalRound % 65;
+    if (shoeRound === 0 && secInRound < 3) {
+        return { phase: 'SHUFFLING', timeLeft: 3 - secInRound, totalRound, shoeRound: 0 };
+    }
+    if (secInRound < 15) {
+        return { phase: 'BETTING', timeLeft: 15 - secInRound, totalRound, shoeRound };
+    }
+    return { phase: 'DEALING', timeLeft: 20 - secInRound, totalRound, shoeRound };
+}
+
+function rebuildSyncHistory(t, idx, totalRound) {
+    const shoeStart = totalRound - (totalRound % 65);
+    const hist = [];
+    for (let r = shoeStart; r < totalRound; r++) {
+        const h = getSyncHand(idx, r);
+        hist.push({ res: h.code, is6: h.is6, bp: h.bp, pp: h.pp });
+    }
+    t.history = hist;
+    t.lastSyncRound = totalRound;
+}
+
+function initTables() {
     if (tables.length === 0) {
         for (let i = 0; i < 10; i++) {
-            let hist = [];
-            const initRounds = (i === 2) ? 62 : (12 + (i * 5) % 45);
-            for (let r = 0; r < initRounds; r++) {
-                const sim = settleOneHand({}, false);
-                hist.push({ res: sim.code, is6: sim.is6, bp: sim.bp, pp: sim.pp });
-            }
-            tables.push({
-                id: i, name: ROOMS[i], history: hist, noComm: false,
-                timeLeft: 15 - (i % 7) * 2,
-                phase: 'BETTING',
+            const st = getSyncTableState(i);
+            const tObj = {
+                id: i, name: ROOMS[i], history: [], noComm: false,
+                timeLeft: st.timeLeft, phase: st.phase, lastSyncRound: -1,
                 bets: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 },
                 pend: { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 }
-            });
+            };
+            rebuildSyncHistory(tObj, i, st.totalRound);
+            tables.push(tObj);
         }
     }
     enterTable(0);
@@ -1186,158 +1244,146 @@ function settleOneHand(bets, noComm) {
     return { win, code, is6, bp, pp };
 }
 function startRound() {
-    const curT = tables[curTable];
-    curT.phase = 'BETTING'; curT.timeLeft = 15;
-    phase = 'BETTING'; timeLeft = 15;
-    pCards = []; bCards = []; renderHands();
-    pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-    confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-    curT.bets = { ...confirmed }; curT.pend = { ...pending };
-    renderBetBadges(); updateActionBtn();
-    const ring = document.getElementById('timer-ring');
-    ring.className = 'timer-ring'; ring.innerText = timeLeft;
     if (roundTimer) clearInterval(roundTimer);
+    let dealingTriggeredRound = -1;
 
-    roundTimer = setInterval(() => {
+    const tickSync = () => {
+        if (!curUser) return;
         tables.forEach((t, idx) => {
-            if (idx === curTable) return;
-            t.timeLeft--;
-            if (t.phase === 'BETTING' && t.timeLeft <= 0) {
-                t.phase = 'DEALING';
-                t.timeLeft = 4;
+            const st = getSyncTableState(idx);
+            t.phase = st.phase;
+            t.timeLeft = st.timeLeft;
+            if (idx !== curTable && t.lastSyncRound !== st.totalRound) {
                 const mBet = sumObj(t.bets);
-                const sim = settleOneHand(t.bets, t.noComm);
-                t.history.push({ res: sim.code, is6: sim.is6, bp: sim.bp, pp: sim.pp });
-                if (mBet > 0 && curUser && db[curUser]) {
-                    const net = sim.win - mBet;
-                    db[curUser].balance = Math.round((db[curUser].balance + sim.win) * 100) / 100;
-                    db[curUser].totalNet = Math.round((db[curUser].totalNet + net) * 100) / 100;
-                    const today = new Date().toLocaleDateString('sv-SE');
-                    if (!db[curUser].daily) db[curUser].daily = {};
-                    if (!db[curUser].daily[today]) db[curUser].daily[today] = { bet: 0, net: 0 };
-                    db[curUser].daily[today].bet += mBet;
-                    db[curUser].daily[today].net = Math.round((db[curUser].daily[today].net + net) * 100) / 100;
-                    saveDB(); updateUI();
+                if (mBet > 0 && t.lastSyncRound >= 0) {
+                    const prevH = getSyncHand(idx, t.lastSyncRound);
+                    const winAmt = calcHandWin(t.bets, prevH, t.noComm);
+                    settleUserMoney(mBet, winAmt);
+                    t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
                 }
-                t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-            } else if (t.phase === 'DEALING' && t.timeLeft <= 0) {
-                if (t.history.length >= 65) {
-                    t.phase = 'SHUFFLING';
-                    t.timeLeft = 3;
-                    t.history = [];
-                } else {
-                    t.phase = 'BETTING';
-                    t.timeLeft = 15;
-                }
-            } else if (t.phase === 'SHUFFLING' && t.timeLeft <= 0) {
-                t.phase = 'BETTING';
-                t.timeLeft = 15;
+                rebuildSyncHistory(t, idx, st.totalRound);
             }
         });
 
-        timeLeft--;
-        curT.timeLeft = timeLeft;
-        ring.innerText = timeLeft;
+        const curT = tables[curTable];
+        const curSt = getSyncTableState(curTable);
+        phase = curSt.phase;
+        timeLeft = curSt.timeLeft;
+        const ring = document.getElementById('timer-ring');
+
+        if (curSt.phase === 'BETTING') {
+            if (curT.lastSyncRound !== curSt.totalRound) {
+                rebuildSyncHistory(curT, curTable, curSt.totalRound);
+                pCards = []; bCards = []; renderHands();
+                pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+                confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+                curT.bets = { ...confirmed }; curT.pend = { ...pending };
+                renderBetBadges(); updateActionBtn(); renderAllRoads(); renderShoeTrack();
+            }
+            ring.className = 'timer-ring';
+            ring.innerText = curSt.timeLeft;
+        } else if (curSt.phase === 'DEALING') {
+            ring.className = 'timer-ring dealing';
+            ring.innerText = '開牌中';
+            if (dealingTriggeredRound !== curSt.totalRound) {
+                dealingTriggeredRound = curSt.totalRound;
+                runDealPhase(curSt.totalRound);
+            }
+        } else if (curSt.phase === 'SHUFFLING') {
+            ring.className = 'timer-ring dealing';
+            ring.innerText = '洗牌中';
+        }
+
         if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
         if (document.getElementById('multitable-modal').style.display === 'flex') renderMultiList();
+    };
 
-        if (timeLeft <= 0) {
-            clearInterval(roundTimer);
-            phase = 'DEALING'; curT.phase = 'DEALING';
-            if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
-            if (document.getElementById('multitable-modal').style.display === 'flex') renderMultiList();
-            runDealPhase();
-        }
-    }, 1000);
+    tickSync();
+    roundTimer = setInterval(tickSync, 1000);
 }
-async function runDealPhase() {
-    phase = 'DEALING'; updateActionBtn();
-    const ring = document.getElementById('timer-ring');
-    ring.className = 'timer-ring dealing'; ring.innerText = '開牌中';
-    const isSq = sumObj(confirmed) > 0;
-    if (isSq) document.getElementById('sq-bar').style.display = 'grid';
 
-    await armDeliver('player', drawCard(isSq));
-    await armDeliver('banker', drawCard(isSq));
-    await armDeliver('player', drawCard(isSq));
-    await armDeliver('banker', drawCard(isSq));
-
-    if (isSq) { await sleep(3500); revealAll(); }
-    let pS = calcScore(pCards), bS = calcScore(bCards);
-
-    if (pS < 8 && bS < 8) {
-        let p3 = -1;
-        if (pS <= 5) {
-            const c = drawCard(isSq); await armDeliver('player', c); p3 = c.val; pS = calcScore(pCards);
-            if (isSq) { await sleep(2000); revealAll(); }
-        }
-        if (needBankerDraw(bS, p3)) {
-            await armDeliver('banker', drawCard(isSq));
-            if (isSq) { await sleep(2000); revealAll(); }
-        }
-        bS = calcScore(bCards);
+function calcHandWin(bets, h, noComm) {
+    let win = 0;
+    const { code, is6, bp, pp } = h;
+    if (bets.player > 0) { if (code === 'P') win += bets.player * 2; else if (code === 'T') win += bets.player; }
+    if (bets.banker > 0) {
+        if (code === 'B') win += bets.banker * (noComm ? (is6 ? 1.5 : 2) : 1.95);
+        else if (code === 'T') win += bets.banker;
     }
+    if (bets.tie > 0 && code === 'T') win += bets.tie * 9;
+    if (bets.ppair > 0 && pp) win += bets.ppair * 12;
+    if (bets.bpair > 0 && bp) win += bets.bpair * 12;
+    if (bets.s6 > 0 && is6) win += bets.s6 * (h.b.length === 2 ? 13 : 21);
+    return win;
+}
 
-    let totalBet = sumObj(confirmed), win = 0, code = 'T', resTxt = '和局', is6 = false;
-    if (pS > bS) { code = 'P'; resTxt = '閒贏'; win += confirmed.player * 2; }
-    else if (bS > pS) {
-        code = 'B'; resTxt = '莊贏';
-        if (bS === 6) {
-            is6 = true; win += confirmed.banker * (isNoCommission ? 1.5 : 1.95);
-            const o = bCards.length === 2 ? 12 : 20; resTxt = `莊6點勝 / 幸運6(1:${o})`; win += confirmed.s6 * (o + 1);
-        } else win += confirmed.banker * (isNoCommission ? 2 : 1.95);
-    } else win += confirmed.tie * 9 + confirmed.player + confirmed.banker;
-
-    const pp = pCards[0].rank === pCards[1].rank, bp = bCards[0].rank === bCards[1].rank;
-    if (pp) win += confirmed.ppair * 12;
-    if (bp) win += confirmed.bpair * 12;
-        lastBet = { ...confirmed };
-    let needShuffleNow = false;
-    if (tables[curTable].history.length >= 65) {
-        tables[curTable].history = [];
-        needShuffleNow = true;
-    }
-    tables[curTable].history.push({ res: code, is6, bp, pp });
+async function settleUserMoney(totalBet, win) {
+    if (totalBet <= 0 || !curUser || !db[curUser]) return;
     const netChange = win - totalBet;
     db[curUser].balance = Math.round((db[curUser].balance + win) * 100) / 100;
     db[curUser].totalNet = Math.round((db[curUser].totalNet + netChange) * 100) / 100;
-
     const today = new Date().toLocaleDateString('sv-SE');
     if (!db[curUser].daily) db[curUser].daily = {};
     if (!db[curUser].daily[today]) db[curUser].daily[today] = { bet: 0, net: 0 };
     db[curUser].daily[today].bet += totalBet;
     db[curUser].daily[today].net = Math.round((db[curUser].daily[today].net + netChange) * 100) / 100;
     await saveDB();
-
     updateUI();
+}
+
+async function runDealPhase(syncRoundId) {
+    const curT = tables[curTable];
+    const h = getSyncHand(curTable, syncRoundId);
+    const hasBet = sumObj(confirmed) > 0;
+    const sqMode = hasBet && sqPref !== 'none';
+    document.getElementById('sq-bar').style.display = sqMode ? 'grid' : 'none';
+
+    pCards = []; bCards = []; renderHands();
+    const cP1 = { ...h.p[0], hidden: false }, cB1 = { ...h.b[0], hidden: false };
+    const cP2 = { ...h.p[1], hidden: sqMode && sqPref !== 'banker' };
+    const cB2 = { ...h.b[1], hidden: sqMode && sqPref !== 'player' };
+
+    await armDeliver('player', cP1);
+    await armDeliver('banker', cB1);
+    await armDeliver('player', cP2);
+    await armDeliver('banker', cB2);
+
+    if (h.p[2]) await armDeliver('player', { ...h.p[2], hidden: sqMode && sqPref !== 'banker' });
+    if (h.b[2]) await armDeliver('banker', { ...h.b[2], hidden: sqMode && sqPref !== 'player' });
+
+    if (sqMode) { await sleep(1500); revealAll(); await sleep(400); }
+
+    const { pS, bS, code, is6, bp, pp } = h;
+    const totalBet = sumObj(confirmed);
+    const win = calcHandWin(confirmed, h, curT.noComm);
+    const resTxt = code === 'P' ? '闲赢' : (code === 'B' ? (is6 ? '庄赢 (幸运6)' : '庄赢') : '和局');
+
+    lastBet = { ...confirmed };
+    curT.history.push({ res: code, is6, bp, pp });
+    curT.lastSyncRound = syncRoundId + 1;
+    await settleUserMoney(totalBet, win);
     document.getElementById('led-win').innerText = Math.floor(win);
-    renderAllRoads();
-    if (document.getElementById('multitable-modal').style.display === 'flex') renderMultiList();
-        renderShoeTrack();
+    renderAllRoads(); renderShoeTrack();
+
     const inLobby = document.getElementById('lobby-modal').style.display === 'flex';
-    if (inLobby) {
-        openLobby();
-        await sleep(1200);
-    } else {
+    if (!inLobby) {
         document.getElementById('vs-p-num').innerText = pS;
         document.getElementById('vs-b-num').innerText = bS;
-        document.getElementById('vs-p-cards').innerHTML = pCards.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
-        document.getElementById('vs-b-cards').innerHTML = bCards.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
+        document.getElementById('vs-p-cards').innerHTML = h.p.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
+        document.getElementById('vs-b-cards').innerHTML = h.b.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
         const shield = document.getElementById('vs-win-shield');
         shield.innerText = resTxt + (win > 0 ? ` +${Math.floor(win)}` : '');
         shield.className = 'vs-win-shield win-' + code;
         document.getElementById('vs-overlay').style.display = 'flex';
-        await sleep(3200);
+        await sleep(2600);
         document.getElementById('vs-overlay').style.display = 'none';
     }
-        if (!inLobby && needShuffleNow) {
+    if (!inLobby && ((syncRoundId + 1) % 65 === 0)) {
         await playShuffleCutAnim();
-        renderAllRoads();
+        curT.history = [];
+        renderAllRoads(); renderShoeTrack();
     }
-    if (curUser) startRound();
-    if (curUser && document.getElementById('lobby-modal').style.display === 'flex') openLobby();
 }
-
 async function playShuffleCutAnim() {
     const m = document.getElementById('shuffle-modal');
     const step = document.getElementById('shuf-step');
