@@ -732,7 +732,6 @@ async function quickGoodRoadBet(idx, side, e) {
     renderGoodRoadList();
     await saveDB();
 }
-
 function renderGoodRoadList() {
     const box = document.getElementById('gr-list-body');
     if (!box) return;
@@ -756,6 +755,12 @@ function renderGoodRoadList() {
             </div>
             <div style="margin-bottom:8px;">${recent}</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button style="background:#2563eb;color:#fff;font-weight:900;padding:8px;border-radius:8px;font-size:0.82rem;" onclick="quickGoodRoadBet(${i},'player',event)">快投 閒 (${t.bets.player||0})</button>
+                <button style="background:#dc2626;color:#fff;font-weight:900;padding:8px;border-radius:8px;font-size:0.82rem;" onclick="quickGoodRoadBet(${i},'banker',event)">快投 莊 (${t.bets.banker||0})</button>
+            </div>
+        </div>`;
+    }).join('');
+}
 // 主桌籌碼選擇、下注、確定與取消
 function sumObj(obj) { return Object.values(obj || {}).reduce((a, b) => a + (Number(b) || 0), 0); }
 
