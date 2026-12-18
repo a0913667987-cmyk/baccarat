@@ -1219,31 +1219,70 @@ function settleOneHand(bets, noComm) {
     if (bp) win += (bets.bpair || 0) * 12;
     return { win, code, is6, bp, pp };
 }
-
 function startRound() {
+    const curT = tables[curTable];
+    curT.phase = 'BETTING'; curT.timeLeft = 15;
     phase = 'BETTING'; timeLeft = 15;
     pCards = []; bCards = []; renderHands();
     pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
     confirmed = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-    tables[curTable].bets = { ...confirmed }; tables[curTable].pend = { ...pending };
+    curT.bets = { ...confirmed }; curT.pend = { ...pending };
     renderBetBadges(); updateActionBtn();
     const ring = document.getElementById('timer-ring');
     ring.className = 'timer-ring'; ring.innerText = timeLeft;
     if (roundTimer) clearInterval(roundTimer);
+
     roundTimer = setInterval(() => {
+        tables.forEach((t, idx) => {
+            if (idx === curTable) return;
+            t.timeLeft--;
+            if (t.phase === 'BETTING' && t.timeLeft <= 0) {
+                t.phase = 'DEALING';
+                t.timeLeft = 4;
+                const mBet = sumObj(t.bets);
+                const sim = settleOneHand(t.bets, t.noComm);
+                t.history.push({ res: sim.code, is6: sim.is6, bp: sim.bp, pp: sim.pp });
+                if (mBet > 0 && curUser && db[curUser]) {
+                    const net = sim.win - mBet;
+                    db[curUser].balance = Math.round((db[curUser].balance + sim.win) * 100) / 100;
+                    db[curUser].totalNet = Math.round((db[curUser].totalNet + net) * 100) / 100;
+                    const today = new Date().toLocaleDateString('sv-SE');
+                    if (!db[curUser].daily) db[curUser].daily = {};
+                    if (!db[curUser].daily[today]) db[curUser].daily[today] = { bet: 0, net: 0 };
+                    db[curUser].daily[today].bet += mBet;
+                    db[curUser].daily[today].net = Math.round((db[curUser].daily[today].net + net) * 100) / 100;
+                    saveDB(); updateUI();
+                }
+                t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+            } else if (t.phase === 'DEALING' && t.timeLeft <= 0) {
+                if (t.history.length >= 65) {
+                    t.phase = 'SHUFFLING';
+                    t.timeLeft = 3;
+                    t.history = [];
+                } else {
+                    t.phase = 'BETTING';
+                    t.timeLeft = 15;
+                }
+            } else if (t.phase === 'SHUFFLING' && t.timeLeft <= 0) {
+                t.phase = 'BETTING';
+                t.timeLeft = 15;
+            }
+        });
+
         timeLeft--;
+        curT.timeLeft = timeLeft;
         ring.innerText = timeLeft;
         if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
         if (document.getElementById('multitable-modal').style.display === 'flex') renderMultiList();
+
         if (timeLeft <= 0) {
             clearInterval(roundTimer);
-            phase = 'DEALING';
+            phase = 'DEALING'; curT.phase = 'DEALING';
             if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
             if (document.getElementById('multitable-modal').style.display === 'flex') renderMultiList();
             runDealPhase();
         }
     }, 1000);
-
 }
 async function runDealPhase() {
     phase = 'DEALING'; updateActionBtn();
@@ -1293,18 +1332,6 @@ async function runDealPhase() {
         needShuffleNow = true;
     }
     tables[curTable].history.push({ res: code, is6, bp, pp });
-
-    tables.forEach((t, idx) => {
-        if (idx === curTable) return;
-        const mBet = sumObj(t.bets);
-        const sim = settleOneHand(t.bets, t.noComm);
-        if (t.history.length >= 65) t.history = [];
-        t.history.push({ res: sim.code, is6: sim.is6, bp: sim.bp, pp: sim.pp });
-        if (mBet > 0) {
-            totalBet += mBet; win += sim.win;
-            t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
-        }
-    });
     const netChange = win - totalBet;
     db[curUser].balance = Math.round((db[curUser].balance + win) * 100) / 100;
     db[curUser].totalNet = Math.round((db[curUser].totalNet + netChange) * 100) / 100;
