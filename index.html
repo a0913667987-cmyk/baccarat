@@ -619,7 +619,7 @@ async function handleLogin() {
     document.getElementById('auth-screen').style.display = 'none';
     if (db[u].isAdmin) document.getElementById('admin-open-btn').style.display = 'inline-block';
     updateUI();
-    initTables();
+    initTables();    openLobby();
 }
 
 function logoutUser() {
@@ -1174,10 +1174,18 @@ function startRound() {
     roundTimer = setInterval(() => {
         timeLeft--;
         ring.innerText = timeLeft;
-        if (timeLeft <= 0) { clearInterval(roundTimer); runDealPhase(); }
+        if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
+        if (document.getElementById('multitable-modal').style.display === 'flex') renderMultiList();
+        if (timeLeft <= 0) {
+            clearInterval(roundTimer);
+            phase = 'DEALING';
+            if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
+            if (document.getElementById('multitable-modal').style.display === 'flex') renderMultiList();
+            runDealPhase();
+        }
     }, 1000);
-}
 
+}
 async function runDealPhase() {
     phase = 'DEALING'; updateActionBtn();
     const ring = document.getElementById('timer-ring');
