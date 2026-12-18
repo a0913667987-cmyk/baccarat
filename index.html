@@ -1056,17 +1056,23 @@ function openGoodRoad() {
         </div>`;
     }).join('');
 }
-
 function openReport() {
     document.getElementById('report-modal').style.display = 'flex';
-    const daily = (curUser && db[curUser] && db[curUser].daily) ? db[curUser].daily : {};
+    const userObj = (curUser && db[curUser]) ? db[curUser] : { daily: {}, totalNet: 0 };
+    const daily = userObj.daily || {};
     const days = Object.keys(daily).sort().reverse();
-    let sumNet = 0;
+    let sumBet = 0;
     document.getElementById('rep-list').innerHTML = days.length ? days.map(d => {
-        const row = daily[d]; sumNet += row.net || 0;
-        return `<div class="rep-row"><div>${d}</div><div>${Math.floor(row.bet || 0)}</div><div style="color:${row.net>=0?'#4ade80':'#f87171'};font-weight:bold;">${(row.net>=0?'+':'')+row.net.toFixed(2)}</div></div>`;
-    }).join('') : '<div style="padding:18px;text-align:center;color:#94a3b8;">尚無遊戲報表</div>';
-    document.getElementById('rep-total-net').innerText = (sumNet >= 0 ? '+' : '') + sumNet.toFixed(2);
+        const row = daily[d];
+        const b = Math.floor(row.bet || 0);
+        const n = row.net || 0;
+        sumBet += b;
+        return `<div class="rep-row"><div>${d}</div><div>${b}</div><div style="color:${n >= 0 ? '#4ade80' : '#f87171'};font-weight:bold;">${(n >= 0 ? '+' : '') + n.toFixed(2)}</div></div>`;
+    }).join('') : '<div style="padding:18px;text-align:center;color:#94a3b8;">尚無遊戲紀錄</div>';
+
+    const realNet = userObj.totalNet || 0;
+    const netEl = document.getElementById('rep-total-net');
+    netEl.innerHTML = `<span style="color:#38bdf8;margin-right:10px;font-size:0.8rem;">總投注: ${sumBet}</span><span style="color:${realNet >= 0 ? '#4ade80' : '#f87171'};">${(realNet >= 0 ? '+' : '') + realNet.toFixed(2)}</span>`;
 }
 let sqCard = null, sqDrag = false, sqStartY = 0;
 function openSqModal(card) {
