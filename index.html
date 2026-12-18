@@ -307,7 +307,7 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
     <div class="shoe-dispenser">SHOE</div>
 </div>
 <div class="sub-bar">
-    <span id="room-name-badge" style="color:#94a3b8;font-size:0.68rem;">限紅: 莊閒和5000 / 對子幸6 500</span>
+        <button onclick="openLimitModal()" style="background:rgba(202,138,4,0.2);border:1px solid #ca8a04;color:#fde047;border-radius:5px;padding:2px 8px;font-size:0.7rem;font-weight:bold;cursor:pointer;">限紅: 50-5000 ▾</button>
     <div class="nocomm-switch" onclick="toggleCommission()">
         <div id="nocomm-pill" class="sw-pill"></div>
         <span>免傭百家樂</span>
@@ -442,7 +442,79 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 </div>
 
 <div id="helper-fab"><span>好路</span>推薦</div>
-<div id="goodroad-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeGoodRoad()">
+const BET_LIMITS = {
+    player: { min: 50, max: 5000, label: '閒' },
+    banker: { min: 50, max: 5000, label: '莊' },
+    tie:    { min: 10, max: 888,  label: '和局' },
+    s6:     { min: 10, max: 666,  label: '幸運6' },
+    ppair:  { min: 10, max: 500,  label: '閒對' },
+    bpair:  { min: 10, max: 500,  label: '莊對' }
+};
+
+function openLimitModal() {
+    document.getElementById('limit-modal').style.display = 'flex';
+}
+
+function stageBet(side) {
+    if (phase !== 'BETTING') return;
+    if (!curUser || !db[curUser]) return;
+    const lim = BET_LIMITS[side];
+    const alreadyStaged = sumObj(pending);
+    const availBal = Math.max(0, Math.floor(db[curUser].balance - alreadyStaged));
+    if (availBal <= 0) { alert('餘額已全數押上（歐硬）或餘額不足！'); return; }
+
+    const curSideTotal = (confirmed[side] || 0) + (pending[side] || 0);
+    const roomLeftInLimit = Math.max(0, lim.max - curSideTotal);
+    if (roomLeftInLimit <= 0) { alert(`${lim.label}已達最高限紅 (${lim.max})！`); return; }
+
+    let addAmt = selectedChip;
+    if (addAmt > availBal) addAmt = availBal;
+    if (addAmt > roomLeftInLimit) addAmt = roomLeftInLimit;
+
+    pending[side] = (pending[side] || 0) + addAmt;
+    tables[curTable].pend = { ...pending };
+    renderBetBadges();
+    updateActionBtn();
+    playSoftNote(740, 0.06);
+}
+
+function confirmBet() {
+    if (phase !== 'BETTING') return;
+    const addTotal = sumObj(pending);
+    if (addTotal <= 0) return;
+    if (!curUser || !db[curUser]) return;
+
+    for (const side of Object.keys(pending)) {
+        if (pending[side] > 0) {
+            const lim = BET_LIMITS[side];
+            const finalSide = (confirmed[side] || 0) + pending[side];
+            if (finalSide < lim.min) {
+                alert(`${lim.label}最低限紅為 ${lim.min}（目前僅押 ${finalSide}）！`);
+                return;
+            }
+            if (finalSide > lim.max) {
+                alert(`${lim.label}最高限紅為 ${lim.max}！`);
+                return;
+            }
+        }
+    }
+
+    if (db[curUser].balance < addTotal) { alert('餘額不足！'); return; }
+    db[curUser].balance = Math.round((db[curUser].balance - addTotal) * 100) / 100;
+    for (const k of Object.keys(pending)) {
+        confirmed[k] = (confirmed[k] || 0) + pending[k];
+        pending[k] = 0;
+    }
+    tables[curTable].bets = { ...confirmed };
+    tables[curTable].pend = { ...pending };
+    saveDB();
+    updateUI();
+    renderBetBadges();
+    updateActionBtn();
+    playSoftNote(980, 0.1);
+}
+
+    <div id="goodroad-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeGoodRoad()">
     <div class="gr-drawer-box">
         <div class="gr-drawer-head">
             <div style="width:28px;"></div>
@@ -798,7 +870,6 @@ function enterTable(idx) {
     const t = tables[curTable];
     const st = getSyncTableState(idx);
     rebuildSyncHistory(t, idx, st.totalRound);
-    document.getElementById('room-name-badge').innerText = `${t.name} | 限紅: 莊閒和5000 / 對子幸6 500`;
     document.getElementById('top-room-title').innerText = t.name;
     isNoCommission = t.noComm;
     document.getElementById('nocomm-pill').classList.toggle('on', isNoCommission);
@@ -866,34 +937,77 @@ function pickChip(val, el) {
     if (el) el.classList.add('active');
     playSoftNote(740, 0.05);
 }
+const BET_LIMITS = {
+    player: { min: 50, max: 5000, label: '閒' },
+    banker: { min: 50, max: 5000, label: '莊' },
+    tie:    { min: 10, max: 888,  label: '和局' },
+    s6:     { min: 10, max: 666,  label: '幸運6' },
+    ppair:  { min: 10, max: 500,  label: '閒對' },
+    bpair:  { min: 10, max: 500,  label: '莊對' }
+};
 
-function stageBet(spot) {
-    if (phase !== 'BETTING' || !curUser) return;
-    const afterSpot = (confirmed[spot] || 0) + (pending[spot] || 0) + selectedChip;
-    if (afterSpot > LIMITS[spot]) { alert(`單注上限：莊閒和 5000、對子/幸運6 500！`); return; }
-    if (db[curUser].balance < sumObj(pending) + selectedChip) { alert('餘額不足，請洽管理員補分！'); return; }
-    pending[spot] += selectedChip;
-    tables[curTable].pend[spot] = pending[spot];
-    playSoftNote(880, 0.06);
+function openLimitModal() {
+    document.getElementById('limit-modal').style.display = 'flex';
+}
+
+function stageBet(side) {
+    if (phase !== 'BETTING') return;
+    if (!curUser || !db[curUser]) return;
+    const lim = BET_LIMITS[side];
+    const alreadyStaged = sumObj(pending);
+    const availBal = Math.max(0, Math.floor(db[curUser].balance - alreadyStaged));
+    if (availBal <= 0) { alert('餘額已全數押上（歐硬）或餘額不足！'); return; }
+
+    const curSideTotal = (confirmed[side] || 0) + (pending[side] || 0);
+    const roomLeftInLimit = Math.max(0, lim.max - curSideTotal);
+    if (roomLeftInLimit <= 0) { alert(`${lim.label}已達最高限紅 (${lim.max})！`); return; }
+
+    let addAmt = selectedChip;
+    if (addAmt > availBal) addAmt = availBal;
+    if (addAmt > roomLeftInLimit) addAmt = roomLeftInLimit;
+
+    pending[side] = (pending[side] || 0) + addAmt;
+    tables[curTable].pend = { ...pending };
     renderBetBadges();
     updateActionBtn();
+    playSoftNote(740, 0.06);
 }
 
 function confirmBet() {
     if (phase !== 'BETTING') return;
-    const add = sumObj(pending);
-    if (add <= 0) return;
-    if (db[curUser].balance < add) { alert('餘額不足！'); return; }
-    db[curUser].balance = Math.round((db[curUser].balance - add) * 100) / 100;
-    for (const k in pending) {
-        confirmed[k] += pending[k];
-        tables[curTable].bets[k] = confirmed[k];
-        pending[k] = 0; tables[curTable].pend[k] = 0;
-    }
-    saveDB(); updateUI(); renderBetBadges(); updateActionBtn();
-    playSoftNote(1180, 0.1);
-}
+    const addTotal = sumObj(pending);
+    if (addTotal <= 0) return;
+    if (!curUser || !db[curUser]) return;
 
+    for (const side of Object.keys(pending)) {
+        if (pending[side] > 0) {
+            const lim = BET_LIMITS[side];
+            const finalSide = (confirmed[side] || 0) + pending[side];
+            if (finalSide < lim.min) {
+                alert(`${lim.label}最低限紅為 ${lim.min}（目前僅押 ${finalSide}）！`);
+                return;
+            }
+            if (finalSide > lim.max) {
+                alert(`${lim.label}最高限紅為 ${lim.max}！`);
+                return;
+            }
+        }
+    }
+
+    if (db[curUser].balance < addTotal) { alert('餘額不足！'); return; }
+    db[curUser].balance = Math.round((db[curUser].balance - addTotal) * 100) / 100;
+    for (const k of Object.keys(pending)) {
+        confirmed[k] = (confirmed[k] || 0) + pending[k];
+        pending[k] = 0;
+    }
+    tables[curTable].bets = { ...confirmed };
+    tables[curTable].pend = { ...pending };
+    saveDB();
+    updateUI();
+    renderBetBadges();
+    updateActionBtn();
+    playSoftNote(980, 0.1);
+}
 function repeatBet() {
     if (phase !== 'BETTING') return;
     const add = sumObj(lastBet);
