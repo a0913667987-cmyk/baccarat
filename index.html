@@ -1119,17 +1119,18 @@ function drawCard(hidden = false) {
 }
 function calcScore(arr) { return arr.reduce((a, c) => a + c.val, 0) % 10; }
 function renderHands() {
-    let pS = 0, bS = 0;
-    document.getElementById('p-cards').innerHTML = pCards.map((c, i) => {
-        if (!c.hidden) pS = (pS + c.val) % 10;
-        return c.hidden ? `<div class="p-card card-back-pattern hidden" onclick="openSqModal(pCards[${i}])"></div>` : `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`;
-    }).join('');
-    document.getElementById('b-cards').innerHTML = bCards.map((c, i) => {
-        if (!c.hidden) bS = (bS + c.val) % 10;
-        return c.hidden ? `<div class="p-card card-back-pattern hidden" onclick="openSqModal(bCards[${i}])"></div>` : `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`;
-    }).join('');
-    document.getElementById('p-score').innerText = pS;
-    document.getElementById('b-score').innerText = bS;
+    for (let i = 0; i < 3; i++) {
+        const pEl = document.getElementById('p-slot-' + i);
+        const bEl = document.getElementById('b-slot-' + i);
+        if (pEl) {
+            const c = pCards[i];
+            pEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card card-back-pattern hidden" onclick="openSqModal(pCards[${i}])"></div>` : `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
+        }
+        if (bEl) {
+            const c = bCards[i];
+            bEl.innerHTML = !c ? '' : (c.hidden ? `<div class="p-card card-back-pattern hidden" onclick="openSqModal(bCards[${i}])"></div>` : `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`);
+        }
+    }
 }
 function revealSide(side) { (side === 'player' ? pCards : bCards).forEach(c => c.hidden = false); renderHands(); }
 function revealAll() { revealSide('player'); revealSide('banker'); document.getElementById('sq-bar').style.display = 'none'; }
