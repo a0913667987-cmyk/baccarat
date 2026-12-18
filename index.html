@@ -126,125 +126,31 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 .swap-room-btn { width: 30px; height: 30px; border-radius: 50%; background: #1e293b; border: 1.5px solid #64748b; color: #f8fafc; font-size: 0.95rem; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .swap-room-btn:active { transform: rotate(180deg); transition: 0.2s; }
 #helper-fab { display: none !important; }
-function getBigRoadCols(hist) {
-    let cols = [], cur = null;
-    hist.forEach(r => {
-        if (r.res === 'T') {
-            if (cur && cur.length > 0) cur[cur.length - 1].ties++;
-            return;
-        }
-        if (!cur || cur[0].res !== r.res) { cur = [{ res: r.res, pts: r.pts ?? '', ties: 0 }]; cols.push(cur); }
-        else cur.push({ res: r.res, pts: r.pts ?? '', ties: 0 });
-    });
-    return cols;
-}
+.roads-wrap { background: #fff; color: #000; border-top: 2px solid #334155; }
+.roads-grid { display: grid; grid-template-columns: 31% 69%; height: 150px; border-bottom: 1px solid #cbd5e1; }
+.bead-road { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); border-right: 1.5px solid #94a3b8; }
+.right-roads { display: grid; grid-template-rows: 50% 50%; }
+.big-road { display: grid; grid-template-columns: repeat(18, 1fr); grid-template-rows: repeat(6, 1fr); border-bottom: 1.5px solid #94a3b8; }
+.bottom-3-roads { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.eye-road, .small-road { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); border-right: 1px solid #94a3b8; }
+.cockroach-road { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); }
+.r-cell { border: 0.5px solid #e2e8f0; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.bead-dot { width: 19px; height: 19px; border-radius: 50%; color: #fff; font-size: 0.65rem; font-weight: 900; display: flex; align-items: center; justify-content: center; position: relative; }
+.dot-bp { position: absolute; top: -1px; left: -1px; width: 5.5px; height: 5.5px; border-radius: 50%; background: #dc2626; border: 1px solid #fff; }
+.dot-pp { position: absolute; bottom: -1px; right: -1px; width: 5.5px; height: 5.5px; border-radius: 50%; background: #2563eb; border: 1px solid #fff; }
+.bg-B { background: #dc2626; } .bg-P { background: #2563eb; } .bg-T { background: #16a34a; }
+.big-hollow-B { width: 11px; height: 11px; border: 1.6px solid #dc2626; border-radius: 50%; font-size: 0.55rem; font-weight: 900; color: #dc2626; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.big-hollow-P { width: 11px; height: 11px; border: 1.6px solid #2563eb; border-radius: 50%; font-size: 0.55rem; font-weight: 900; color: #2563eb; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.tie-slash { position: absolute; width: 11px; height: 1.6px; background: #16a34a; transform: rotate(-45deg); }
+.eye-B { width: 7px; height: 7px; border: 1.6px solid #dc2626; border-radius: 50%; }
+.eye-P { width: 7px; height: 7px; border: 1.6px solid #2563eb; border-radius: 50%; }
+.sm-B { width: 7px; height: 7px; background: #dc2626; border-radius: 50%; }
+.sm-P { width: 7px; height: 7px; background: #2563eb; border-radius: 50%; }
+.ck-B { width: 8px; height: 1.8px; background: #dc2626; transform: rotate(-45deg); }
+.ck-P { width: 8px; height: 1.8px; background: #2563eb; transform: rotate(-45deg); }
+@keyframes blinkAsk { 0%, 100% { opacity: 1; transform: scale(1.25); } 50% { opacity: 0.2; } }
+.ask-blink { animation: blinkAsk 0.6s infinite; }
 
-function getDerivedRoad(cols, off) {
-    let list = [];
-    for (let c = off; c < cols.length; c++) {
-        for (let r = 0; r < cols[c].length; r++) {
-            if (c === off && r === 0) continue;
-            if (r === 0) list.push(cols[c - 1].length === cols[c - 1 - off].length ? 'B' : 'P');
-            else list.push((cols[c - off] && cols[c - off][r]) ? 'B' : ((cols[c - off] && cols[c - off][r - 1]) ? 'P' : 'B'));
-        }
-    }
-    return list;
-}
-
-function buildGridMatrix(items, maxCols, maxRows) {
-    const grid = Array.from({ length: maxRows }, () => Array(maxCols).fill(null));
-    let col = 0, row = 0, lastVal = null;
-    items.forEach(it => {
-        const val = typeof it === 'string' ? it : it.res;
-        if (lastVal === null) {
-            col = 0; row = 0;
-        } else if (val === lastVal) {
-            if (row + 1 < maxRows && !grid[row + 1][col]) {
-                row++;
-            } else {
-                col++;
-            }
-        } else {
-            col++;
-            while (col < maxCols && grid[0][col]) col++;
-            row = 0;
-        }
-        if (col < maxCols) grid[row][col] = it;
-        lastVal = val;
-    });
-    return grid;
-}
-
-function renderAllRoads() {
-    const hist = tables[curTable].history;
-    let cnt = { B: 0, P: 0, T: 0, BP: 0, PP: 0 };
-    hist.forEach(h => { cnt[h.res]++; if (h.bp) cnt.BP++; if (h.pp) cnt.PP++; });
-    document.getElementById('cnt-B').innerText = cnt.B;
-    document.getElementById('cnt-P').innerText = cnt.P;
-    document.getElementById('cnt-T').innerText = cnt.T;
-    document.getElementById('cnt-BP').innerText = cnt.BP;
-    document.getElementById('cnt-PP').innerText = cnt.PP;
-    document.getElementById('cnt-ALL').innerText = hist.length;
-
-    const beadEl = document.getElementById('bead-road'); beadEl.innerHTML = '';
-    const recent36 = hist.slice(-36);
-    for (let i = 0; i < 36; i++) {
-        const c = document.createElement('div'); c.className = 'r-cell';
-        const d = recent36[i];
-        if (d) {
-            const dot = document.createElement('div'); dot.className = `bead-dot bg-${d.res}`;
-            dot.innerText = d.is6 ? '6' : (d.res === 'B' ? '庄' : (d.res === 'P' ? '闲' : '和'));
-            if (d.bp) dot.innerHTML += '<span class="dot-bp"></span>';
-            if (d.pp) dot.innerHTML += '<span class="dot-pp"></span>';
-            c.appendChild(dot);
-        }
-        beadEl.appendChild(c);
-    }
-
-    const cols = getBigRoadCols(hist);
-    const bigMatrix = buildGridMatrix(cols.flat().slice(-90), 18, 6);
-    const bigEl = document.getElementById('big-road'); bigEl.innerHTML = '';
-    for (let r = 0; r < 6; r++) {
-        for (let c = 0; c < 18; c++) {
-            const cell = document.createElement('div'); cell.className = 'r-cell';
-            const it = bigMatrix[r][c];
-            if (it) {
-                cell.innerHTML = `<div class="big-hollow-${it.res}">${it.pts !== '' ? it.pts : ''}</div>${it.ties ? '<div class="tie-slash"></div>' : ''}`;
-            }
-            bigEl.appendChild(cell);
-        }
-    }
-
-    const renderSub = (id, list, cls) => {
-        const el = document.getElementById(id); el.innerHTML = '';
-        const mat = buildGridMatrix(list.slice(-60), 12, 6);
-        for (let r = 0; r < 6; r++) {
-            for (let c = 0; c < 12; c++) {
-                const cell = document.createElement('div'); cell.className = 'r-cell';
-                const v = mat[r][c];
-                if (v) cell.innerHTML = `<div class="${cls}-${v}"></div>`;
-                el.appendChild(cell);
-            }
-        }
-    };
-    renderSub('eye-road', getDerivedRoad(cols, 1), 'eye');
-    renderSub('small-road', getDerivedRoad(cols, 2), 'sm');
-    renderSub('cockroach-road', getDerivedRoad(cols, 3), 'ck');
-
-    const bAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'B' }]), 1).slice(-1)[0] || 'B';
-    const sAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'B' }]), 2).slice(-1)[0] || 'B';
-    const cAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'B' }]), 3).slice(-1)[0] || 'B';
-    document.getElementById('ask-b-1').className = `eye-${bAsk}`;
-    document.getElementById('ask-b-2').className = `sm-${sAsk}`;
-    document.getElementById('ask-b-3').className = `ck-${cAsk}`;
-
-    const pbAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'P' }]), 1).slice(-1)[0] || 'P';
-    const psAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'P' }]), 2).slice(-1)[0] || 'P';
-    const pcAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'P' }]), 3).slice(-1)[0] || 'P';
-    document.getElementById('ask-p-1').className = `eye-${pbAsk}`;
-    document.getElementById('ask-p-2').className = `sm-${psAsk}`;
-    document.getElementById('ask-p-3').className = `ck-${pcAsk}`;
-}
 .road-footer { background: #f1f5f9; padding: 4px 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; font-weight: bold; }
 .stat-pills { display: flex; gap: 3px; flex-wrap: wrap; }
 .s-pill { padding: 2px 5px; border-radius: 3px; color: #fff; }
