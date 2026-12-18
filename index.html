@@ -644,7 +644,6 @@ function openAdmin() {
     renderAdminList();
 }
 function closeAdmin() { document.getElementById('admin-modal').style.display = 'none'; }
-
 function renderAdminList() {
     const box = document.getElementById('admin-user-list');
     box.innerHTML = Object.keys(db).map(u => {
@@ -657,22 +656,35 @@ function renderAdminList() {
                 <div>密碼: <b>${info.pass}</b></div>
             </div>
             <div class="topup-bar">
-                <input id="topup-${u}" class="topup-input" type="number" min="1" max="99999" placeholder="輸入補分數 (1~99999)">
-                <button class="topup-btn" onclick="adminTopup('${u}')">確定補分</button>
+                <input id="topup-${u}" class="topup-input" type="number" min="1" max="99999" placeholder="輸入分數 (1~99999)">
+                <button class="topup-btn" onclick="adminTopup('${u}', 1)">補分</button>
+                <button class="topup-btn" style="background:#ea580c;" onclick="adminTopup('${u}', -1)">收回</button>
+                <button class="topup-btn" style="background:#dc2626;" onclick="adminClearBal('${u}')">全收</button>
             </div>
         </div>`;
     }).join('');
 }
 
-async function adminTopup(u) {
+async function adminTopup(u, dir = 1) {
     const val = parseFloat(document.getElementById('topup-' + u).value);
-    if (isNaN(val) || val === 0) return;
-    db[u].balance = Math.round((db[u].balance + val) * 100) / 100;
-    db[u].totalIn = Math.round(((db[u].totalIn || 0) + val) * 100) / 100;
+    if (isNaN(val) || val <= 0) return;
+    if (dir === -1 && db[u].balance < val) { alert('該會員餘額不足，無法收回這麼多！'); return; }
+    db[u].balance = Math.round((db[u].balance + val * dir) * 100) / 100;
+    if (dir === 1) db[u].totalIn = Math.round(((db[u].totalIn || 0) + val) * 100) / 100;
     await saveDB();
     renderAdminList();
     updateUI();
 }
+
+async function adminClearBal(u) {
+    if (db[u].balance <= 0) return;
+    if (!confirm(`確定要收回「${u}」的全部餘額 ${db[u].balance} 分嗎？`)) return;
+    db[u].balance = 0;
+    await saveDB();
+    renderAdminList();
+    updateUI();
+}
+
     const ROOMS = ['如意廳 (EB01)', '發財廳 (EB02)', '至尊廳 (EB03)', '皇冠廳 (EB04)', '尊爵廳 (EB05)', '金殿廳 (EB06)', '龍騰廳 (EB07)', '鳳舞廳 (EB08)', '鴻運廳 (EB09)', '巔峰廳 (EB10)'];
 const LIMITS = { player: 5000, banker: 5000, tie: 5000, ppair: 500, bpair: 500, s6: 500 };
 let tables = [], curTable = 0, selectedChip = 100, phase = 'BETTING', timeLeft = 15, roundTimer = null;
