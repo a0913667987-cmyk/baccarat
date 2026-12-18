@@ -1696,8 +1696,7 @@ function startBGM() {
 
     const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25, 587.33, 523.25, 440.00, 349.23];
     let step = 0;
-
-    bgmTimer = setInterval(() => {
+bgmTimer = setInterval(() => {
         if (!bgmOn) return;
         const freq = notes[step % notes.length];
         playSoftNote(freq, 0.45, 0.035, 'sine');
@@ -1716,6 +1715,7 @@ function toggleBGM() {
     } else {
         startBGM();
     }
+}
 </script>
 
 <div id="shuffle-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:1950;flex-direction:column;align-items:center;justify-content:center;padding:20px;">
