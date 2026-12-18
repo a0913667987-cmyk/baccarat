@@ -252,92 +252,121 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 </div>
 </div>
 </div>
-
 <div class="dg-app">
 <div class="dg-top">
-<div style="display:flex;align-items:center;gap:4px;">
-<button class="top-btn" style="font-size:0.95rem;padding:2px 6px;border-color:#facc15;color:#facc15;" onclick="openReport()">☰</button>
-<span id="top-room-title" class="brand-logo" onclick="openLobby()" style="cursor:pointer;font-size:0.82rem;">如意廳 (EB01)</span>
+    <div style="display:flex;align-items:center;gap:5px;">
+        <button class="top-btn" style="font-size:0.95rem;padding:2px 6px;border-color:#facc15;color:#facc15;" onclick="openReport()">☰</button>
+        <span id="top-room-title" class="brand-logo" onclick="openLobby()" style="cursor:pointer;font-size:0.82rem;">如意廳 (EB01)</span>
+    </div>
+    <div style="display:flex;gap:3px;align-items:center;">
+        <button class="top-btn" style="border-color:#facc15;color:#fde047;font-weight:bold;" onclick="openLobby()">選房</button>
+        <button class="top-btn" style="border-color:#38bdf8;color:#38bdf8;font-weight:bold;" onclick="openMultiTable()">多桌</button>
+        <button id="bgm-btn" class="top-btn" style="border-color:#94a3b8;color:#cbd5e1;" onclick="toggleBGM()">音樂</button>
+        <button id="admin-open-btn" class="top-btn" style="display:none;background:#16a34a;" onclick="openAdmin()">後台</button>
+        <button class="top-btn" onclick="logoutUser()">登出</button>
+    </div>
 </div>
-<div style="display:flex;gap:3px;align-items:center;">
-<button class="top-btn" style="border-color:#facc15;color:#fde047;font-weight:bold;" onclick="openLobby()">選房</button>
-<button class="top-btn" style="border-color:#38bdf8;color:#38bdf8;font-weight:bold;" onclick="openMultiTable()">多桌</button>
-<button id="bgm-btn" class="top-btn" style="border-color:#94a3b8;color:#cbd5e1;" onclick="toggleBGM()">音樂</button>
-<button id="admin-open-btn" class="top-btn" style="display:none;background:#16a34a;" onclick="openAdmin()">後台</button>
-<button class="top-btn" onclick="logoutUser()">登出</button>
-</div>
+
+<div class="shoe-strip-wrap">
+    <div id="shoe-cards-track" class="shoe-cards-track"></div>
+    <div class="shoe-info-bar">
+        <span>完整牌靴 (8副牌)</span>
+        <span>已使用牌數：<b id="shoe-used-cnt" style="color:#fde047;">0</b> / 416</span>
+    </div>
 </div>
 
 <div class="stage-area">
-    <div class="machine-dome">
-        <div class="robot-arm-rig">
-            <div class="robot-base"></div>
-            <div id="robot-joint" class="robot-joint">
-                <div class="robot-boom"><div class="robot-suction"></div></div>
-            </div>
-        </div>
-        <div class="card-shoe-box"></div>
+    <div class="robot-arm-mini" title="皇家機械臂">
+        <div id="robot-joint" class="robot-joint"><div class="robot-boom"></div></div>
     </div>
-    <div class="stage-hands-row">
-        <div class="hand-box">
-            <div class="hand-title"><span style="color:#38bdf8;">閒 PLAYER</span><span id="p-score" style="color:#38bdf8;font-size:0.95rem;">0</span></div>
-            <div id="p-cards" class="cards-row"></div>
+    <div class="slots-6-wrap">
+        <div class="slots-side" id="p-slots">
+            <div class="card-slot" id="p-slot-0"></div>
+            <div class="card-slot" id="p-slot-1"></div>
+            <div class="card-slot" id="p-slot-2"></div>
         </div>
-        <div id="timer-ring" class="timer-ring">15</div>
-        <div class="hand-box">
-            <div class="hand-title"><span style="color:#f87171;">莊 BANKER</span><span id="b-score" style="color:#f87171;font-size:0.95rem;">0</span></div>
-            <div id="b-cards" class="cards-row"></div>
+        <div class="slots-divider"></div>
+        <div class="slots-side" id="b-slots">
+            <div class="card-slot" id="b-slot-0"></div>
+            <div class="card-slot" id="b-slot-1"></div>
+            <div class="card-slot" id="b-slot-2"></div>
         </div>
     </div>
+    <div id="timer-ring" class="timer-ring">15</div>
+    <div class="shoe-dispenser">SHOE</div>
 </div>
-
 <div class="sub-bar">
-<span id="room-name-badge" style="color:#facc15;font-weight:bold;">如意廳 (EB01)</span>
-<div class="nocomm-switch" onclick="toggleCommission()">
-<div id="nocomm-pill" class="sw-pill"></div>
-<span>免傭百家樂</span>
-</div>
+    <span id="room-name-badge" style="color:#94a3b8;font-size:0.68rem;">限紅: 莊閒和5000 / 對子幸6 500</span>
+    <div class="nocomm-switch" onclick="toggleCommission()">
+        <div id="nocomm-pill" class="sw-pill"></div>
+        <span>免傭百家樂</span>
+    </div>
 </div>
 <div id="sq-bar">
-<button class="sq-btn" style="background:#2563eb;" onclick="revealSide('player')">開閒牌</button>
-<button class="sq-btn" style="background:#dc2626;" onclick="revealSide('banker')">開莊牌</button>
-<button class="sq-btn" style="background:#d97706;" onclick="revealAll()">全部亮牌</button>
+    <button class="sq-btn" style="background:#2563eb;" onclick="revealSide('player')">開閒牌</button>
+    <button class="sq-btn" style="background:#dc2626;" onclick="revealSide('banker')">開莊牌</button>
+    <button class="sq-btn" style="background:#d97706;" onclick="revealAll()">全部亮牌</button>
 </div>
 
 <div class="felt-grid">
-<div class="felt-table-inner">
-<div class="bet-row-top">
-<div class="b-cell" onclick="stageBet('ppair')"><div class="lbl-p">闲对</div><div class="odds-txt">1:11</div><div id="bet-ppair"></div></div>
-<div class="b-cell" onclick="stageBet('s6')"><div class="lbl-p" style="color:#67e8f9;">幸运 6</div><div class="odds-txt">1:12/1:20</div><div id="bet-s6"></div></div>
-<div class="b-cell" onclick="stageBet('bpair')"><div class="lbl-b">庄对</div><div class="odds-txt">1:11</div><div id="bet-bpair"></div></div>
-</div>
-<div class="bet-row-bot">
-<div class="b-cell bot-cell" onclick="stageBet('player')"><div class="big-word lbl-p">闲</div><div class="odds-txt">1:1</div><div id="bet-player"></div></div>
-<div class="b-cell bot-cell" onclick="stageBet('tie')"><div class="big-word lbl-t">和</div><div class="odds-txt">1:8</div><div id="bet-tie"></div></div>
-<div class="b-cell bot-cell" onclick="stageBet('banker')"><div class="big-word lbl-b">庄</div><div class="odds-txt" id="banker-odds-lbl">1:0.95</div><div id="bet-banker"></div></div>
-</div>
-</div>
+    <div id="vs-overlay">
+        <div class="vs-top-bar">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="vs-side-circle" style="background:#2563eb;">闲</div>
+                <div class="vs-num" id="vs-p-num">0</div>
+            </div>
+            <div style="font-weight:900;color:#facc15;font-size:1.1rem;">VS</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="vs-num" id="vs-b-num">0</div>
+                <div class="vs-side-circle" style="background:#dc2626;">庄</div>
+            </div>
+        </div>
+        <div class="vs-mid-cards">
+            <div class="vs-hand-col" id="vs-p-cards"></div>
+            <div class="vs-hand-col" id="vs-b-cards"></div>
+        </div>
+        <div id="vs-win-shield" class="vs-win-shield">闲赢</div>
+    </div>
+
+    <div class="bet-row-top">
+        <div class="b-cell" onclick="stageBet('ppair')"><div class="lbl-p">闲对</div><div class="odds-txt">1:11</div><div id="bet-ppair"></div></div>
+        <div class="b-cell" onclick="stageBet('s6')"><div class="lbl-p" style="color:#67e8f9;">幸运 6</div><div class="odds-txt">1:12/1:20</div><div id="bet-s6"></div></div>
+        <div class="b-cell" onclick="stageBet('bpair')"><div class="lbl-b">庄对</div><div class="odds-txt">1:11</div><div id="bet-bpair"></div></div>
+    </div>
+    <div class="bet-row-bot">
+        <div class="b-cell bot-cell" onclick="stageBet('player')"><div class="big-word lbl-p">闲</div><div class="odds-txt">1:1</div><div id="bet-player"></div></div>
+        <div class="b-cell bot-cell" onclick="stageBet('tie')"><div class="big-word lbl-t">和</div><div class="odds-txt">1:8</div><div id="bet-tie"></div></div>
+        <div class="b-cell bot-cell" onclick="stageBet('banker')"><div class="big-word lbl-b">庄</div><div class="odds-txt" id="banker-odds-lbl">1:0.95</div><div id="bet-banker"></div></div>
+    </div>
 </div>
 
 <div class="chip-bar">
-<div class="dg-chip ch-1" onclick="pickChip(1, this)">1</div>
-<div class="dg-chip ch-5" onclick="pickChip(5, this)">5</div>
-<div class="dg-chip ch-10" onclick="pickChip(10, this)">10</div>
-<div class="dg-chip ch-100 active" onclick="pickChip(100, this)">100</div>
-<div class="dg-chip ch-500" onclick="pickChip(500, this)">500</div>
-<div class="dg-chip ch-1000" onclick="pickChip(1000, this)">1000</div>
-<div class="dg-chip ch-5000" onclick="pickChip(5000, this)">5000</div>
+    <div class="dg-chip ch-1" onclick="pickChip(1, this)">1</div>
+    <div class="dg-chip ch-5" onclick="pickChip(5, this)">5</div>
+    <div class="dg-chip ch-10" onclick="pickChip(10, this)">10</div>
+    <div class="dg-chip ch-100 active" onclick="pickChip(100, this)">100</div>
+    <div class="dg-chip ch-500" onclick="pickChip(500, this)">500</div>
+    <div class="dg-chip ch-1000" onclick="pickChip(1000, this)">1000</div>
+    <div class="dg-chip ch-5000" onclick="pickChip(5000, this)">5000</div>
 </div>
 
 <div class="action-strip">
-<div><div style="color:#94a3b8;font-size:0.6rem;">用戶餘額</div><b id="led-bal" style="color:#facc15;">0</b></div>
-<div><div style="color:#94a3b8;font-size:0.6rem;">下注金額</div><b id="led-bet" style="color:#38bdf8;">0</b></div>
-<div><div style="color:#94a3b8;font-size:0.6rem;">輸贏</div><b id="led-win" style="color:#4ade80;">0</b></div>
-<button class="act-btn" style="background:#ca8a04;color:#000;" onclick="repeatBet()">續押</button>
-<button class="act-btn" style="background:#16a34a;" onclick="confirmBet()">✔確定</button>
-<button id="red-action-btn" class="act-btn" style="background:#dc2626;" onclick="cancelOrDeal()">✖取消</button>
+    <div><div style="color:#94a3b8;font-size:0.58rem;">用戶餘額</div><b id="led-bal" style="color:#facc15;">0</b></div>
+    <div><div style="color:#94a3b8;font-size:0.58rem;">下注金額</div><b id="led-bet" style="color:#38bdf8;">0</b></div>
+    <div><div style="color:#94a3b8;font-size:0.58rem;">輸贏</div><b id="led-win" style="color:#4ade80;">0</b></div>
+    <div class="act-btns-mini">
+        <button class="act-btn" style="background:#ca8a04;color:#000;" onclick="repeatBet()">續押</button>
+        <button class="act-btn" style="background:#16a34a;" onclick="confirmBet()">✔</button>
+        <button id="red-action-btn" class="act-btn" style="background:#dc2626;" onclick="cancelOrDeal()">✖</button>
+    </div>
+    <div class="dg-right-tools">
+        <div class="good-road-pill" onclick="openGoodRoad()">
+            <span>👍 最新好路</span>
+            <span id="gr-count-badge" class="gr-badge-cnt">10</span>
+        </div>
+        <button class="swap-room-btn" onclick="quickNextRoom()" title="快速換房">⇄</button>
+    </div>
 </div>
-
 <div class="roads-wrap">
 <div class="roads-grid">
 <div id="bead-road" class="bead-road"></div>
