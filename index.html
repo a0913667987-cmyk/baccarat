@@ -378,7 +378,7 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
         <button id="red-action-btn" class="act-btn" style="background:#dc2626;" onclick="cancelOrDeal()">✖</button>
     </div>
     <div class="dg-right-tools">
-        <div class="good-road-pill" onclick="openGoodRoad()">
+                <div class="good-road-pill" onclick="openGoodRoad()">👍 最新好路 <span class="goodroad-badge" style="position:absolute;top:-6px;right:-4px;background:#dc2626;color:#fff;font-size:0.65rem;font-weight:900;min-width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #fca5a5;">0</span></div>
             <span>👍 最新好路</span>
             <span id="gr-count-badge" class="gr-badge-cnt">10</span>
         </div>
@@ -854,6 +854,8 @@ function enterTable(idx) {
     updateActionBtn();
     renderAllRoads();
     renderShoeTrack();
+        const goodCnt = tables.filter(tb => detectGoodRoad(getBigRoadCols(tb.history)) !== null).length;
+    document.querySelectorAll('.goodroad-badge').forEach(el => el.innerText = goodCnt);
 }
 function quickNextRoom() {
     const nextIdx = (curTable + 1) % tables.length;
