@@ -1221,25 +1221,118 @@ fab.addEventListener('pointerup', e => {
     try { fab.releasePointerCapture(e.pointerId); } catch (err) {}
     if (!fabMoved) openGoodRoad();
 });
+let goodRoadTimer = null;
 
 function openGoodRoad() {
     document.getElementById('goodroad-modal').style.display = 'flex';
-    document.getElementById('gr-list-body').innerHTML = tables.map((t, idx) => {
-        const cols = getBigRoadCols(t.history), last = cols[cols.length - 1];
-        const tag = (last && last.length >= 4) ? ((last[0].res === 'B' ? '莊' : '閒') + '長龍 ' + last.length + '連') : '單跳好路';
-        const show = cols.slice(-11);
-        let grid = '';
-        for (let r = 0; r < 6; r++) for (let c = 0; c < 11; c++) {
-            const cell = show[c] && show[c][r];
-            grid += `<div class="gr-cell">${cell ? `<div class="big-hollow-${cell.res}"></div>` : ''}</div>`;
+    renderGoodRoadList();
+    if (goodRoadTimer) clearInterval(goodRoadTimer);
+    goodRoadTimer = setInterval(renderGoodRoadList, 1000);
+}
+
+function closeGoodRoad() {
+    document.getElementById('goodroad-modal').style.display = 'none';
+    if (goodRoadTimer) { clearInterval(goodRoadTimer); goodRoadTimer = null; }
+}
+
+function quickGoodRoadBet(idx, side, e) {
+    e.stopPropagation();
+    const t = tables[idx];
+    if (t.phase !== 'BETTING') { alert('該桌正在開牌或洗牌中，請稍候再下注！'); return; }
+    if (!curUser || !db[curUser]) return;
+    if (db[curUser].balance < selectedChip) { alert('餘額不足，請先補分！'); return; }
+    db[curUser].balance = Math.round((db[curUser].balance - selectedChip) * 100) / 100;
+    t.bets[side] = (t.bets[side] || 0) + selectedChip;
+    if (idx === curTable) {
+        confirmed[side] = t.bets[side];
+        renderBetBadges();
+    }
+    saveDB(); updateUI(); renderGoodRoadList();
+    playSoftNote(880, 0.08);
+}
+
+function jumpToGoodTable(idx) {
+    closeGoodRoad();
+    enterTable(idx);
+    const st = getSyncTableState(idx);
+    if (st.phase === 'DEALING') {
+        const h = getSyncHand(idx, st.totalRound);
+        pCards = h.p.map(c => ({ ...c, hidden: false }));
+        bCards = h.b.map(c => ({ ...c, hidden: false }));
+        renderHands();
+        const resTxt = h.code === 'P' ? '闲赢' : (h.code === 'B' ? '庄赢' : '和局');
+        document.getElementById('vs-p-num').innerText = h.pS;
+        document.getElementById('vs-b-num').innerText = h.bS;
+        document.getElementById('vs-p-cards').innerHTML = h.p.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
+        document.getElementById('vs-b-cards').innerHTML = h.b.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
+        const shield = document.getElementById('vs-win-shield');
+        shield.innerText = resTxt;
+        shield.className = 'vs-win-shield win-' + h.code;
+        document.getElementById('vs-overlay').style.display = 'flex';
+    } else {
+        document.getElementById('vs-overlay').style.display = 'none';
+    }
+}
+
+function renderGoodRoadList() {
+    const listEl = document.getElementById('gr-list-body');
+    if (!listEl) return;
+    listEl.innerHTML = tables.map((t, i) => {
+        const st = getSyncTableState(i);
+        const cols = getBigRoadCols(t.history);
+        const lastCol = cols[cols.length - 1] || [];
+        let tag = '單跳好路';
+        if (lastCol.length >= 4) tag = `${lastCol.length} 連${lastCol[0].res === 'B' ? '莊' : '閒'}`;
+        else if (cols.length >= 4 && cols.slice(-4).every(c => c.length === 1)) tag = '標準單跳';
+        else if (cols.length >= 3 && cols.slice(-3).every(c => c.length === 2)) tag = '兩房兩廳';
+
+        const mat = buildGridMatrix(cols.flat().slice(-54), 12, 6);
+        let gridHtml = '';
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 12; c++) {
+                const it = mat[r][c];
+                gridHtml += `<div style="border:0.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;">${it ? `<div class="big-hollow-${it.res}">${it.pts !== '' ? it.pts : ''}</div>` : ''}</div>`;
+            }
         }
-        return `<div class="gr-item">
-            <div class="gr-item-top"><span><b>${t.name}</b> (${phase==='BETTING'?timeLeft+'s':'開牌'})</span><span class="gr-tag">${tag}</span></div>
-            <div class="gr-body">
-                <div class="gr-mini-road" onclick="enterTable(${idx});document.getElementById('goodroad-modal').style.display='none';">${grid}</div>
-                <div class="gr-bet-btns">
-                    <button class="gr-b-btn" style="color:#38bdf8;" onclick="enterTable(${idx});document.getElementById('goodroad-modal').style.display='none';stageBet('player');">閒<span style="font-size:0.65rem;color:#94a3b8;">進桌押</span></button>
-                    <button class="gr-b-btn" style="color:#f87171;" onclick="enterTable(${idx});document.getElementById('goodroad-modal').style.display='none';stageBet('banker');">莊<span style="font-size:0.65rem;color:#94a3b8;">進桌押</span></button>
+
+        let dealBanner = '';
+        if (st.phase === 'DEALING') {
+            const h = getSyncHand(i, st.totalRound);
+            const pMini = h.p.map(c => `<span style="background:#fff;color:${c.red?'#dc2626':'#000'};padding:1px 4px;border-radius:3px;font-weight:900;font-size:0.7rem;">${c.rank}${c.suit}</span>`).join(' ');
+            const bMini = h.b.map(c => `<span style="background:#fff;color:${c.red?'#dc2626':'#000'};padding:1px 4px;border-radius:3px;font-weight:900;font-size:0.7rem;">${c.rank}${c.suit}</span>`).join(' ');
+            dealBanner = `<div style="position:absolute;inset:0;background:rgba(5,10,20,0.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">
+                <div style="color:#fde047;font-weight:900;font-size:0.85rem;"><span style="color:#38bdf8;">${h.pS} 閒</span> VS <span style="color:#f87171;">莊 ${h.bS}</span></div>
+                <div style="display:flex;gap:8px;"><div>${pMini}</div><div>${bMini}</div></div>
+            </div>`;
+        }
+
+        const pBet = t.bets.player || 0;
+        const bBet = t.bets.banker || 0;
+        const statusColor = st.phase === 'BETTING' ? '#4ade80' : (st.phase === 'SHUFFLING' ? '#facc15' : '#f87171');
+        const statusTxt = st.phase === 'BETTING' ? `${st.timeLeft}s` : (st.phase === 'SHUFFLING' ? '洗牌中' : '開牌中');
+
+        return `<div style="background:#111827;border:1px solid #334155;border-radius:8px;margin-bottom:8px;overflow:hidden;" onclick="jumpToGoodTable(${i})">
+            <div style="background:#0f172a;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;border-bottom:1px solid #1e293b;">
+                <div><b style="color:#fde047;">${t.name}</b> <span style="color:#94a3b8;font-size:0.68rem;">限紅 1-5000</span></div>
+                <span style="color:${statusColor};font-weight:900;">${statusTxt}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:62% 38%;height:112px;">
+                <div style="background:#fff;position:relative;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(6,1fr);">
+                    ${gridHtml}
+                    ${dealBanner}
+                    <div style="position:absolute;bottom:2px;left:4px;background:rgba(15,23,42,0.85);color:#fde047;font-size:0.65rem;font-weight:bold;padding:1px 6px;border-radius:4px;">${tag}</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;background:#091326;">
+                    <div onclick="quickGoodRoadBet(${i}, 'player', event)" style="background:linear-gradient(180deg,#1d4ed8,#1e3a8a);border:1px solid #3b82f6;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;">
+                        <b style="color:#93c5fd;font-size:1.15rem;">閒</b>
+                        <span style="color:#cbd5e1;font-size:0.65rem;">1:1</span>
+                        ${pBet > 0 ? `<span style="margin-top:2px;background:#16a34a;color:#fff;font-size:0.65rem;font-weight:bold;padding:0 5px;border-radius:8px;">${pBet}</span>` : ''}
+                    </div>
+                    <div onclick="quickGoodRoadBet(${i}, 'banker', event)" style="background:linear-gradient(180deg,#b91c1c,#7f1d1d);border:1px solid #ef4444;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;">
+                        <b style="color:#fca5a5;font-size:1.15rem;">莊</b>
+                        <span style="color:#cbd5e1;font-size:0.65rem;">1:0.95</span>
+                        ${bBet > 0 ? `<span style="margin-top:2px;background:#16a34a;color:#fff;font-size:0.65rem;font-weight:bold;padding:0 5px;border-radius:8px;">${bBet}</span>` : ''}
+                    </div>
                 </div>
             </div>
         </div>`;
