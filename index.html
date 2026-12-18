@@ -665,22 +665,21 @@ function startAdminAutoSync() {
         renderAdminList();
     }, 2000);
 }
-
 function renderAdminList() {
     if (!adminSyncTimer) startAdminAutoSync();
     const box = document.getElementById('admin-user-list');
     box.innerHTML = Object.keys(db).map(u => {
         const info = db[u];
-        const topup = Number(info.totalTopup || 0);
+        const totalIn = Number(info.totalIn || 0);
         const bal = Number(info.balance || 0);
-        const net = bal - topup;
+        const net = Number(info.totalNet || 0);
         const netColor = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#e2e8f0');
         const netSign = net > 0 ? '+' : '';
         const delBtn = u !== 'admin' ? `<button class="topup-btn" style="background:#475569;" onclick="adminDel('${u}')">刪帳</button>` : '';
         return `<div class="user-row">
             <div class="user-info"><b>👤 ${u} ${info.isAdmin ? '(管理員)' : ''}</b><span style="color:#facc15;font-weight:bold;">餘額: ${bal}</span></div>
             <div class="user-stats">
-                <div>總補分: <b>${topup}</b></div>
+                <div>總補分: <b>${totalIn}</b></div>
                 <div>總輸贏: <b style="color:${netColor};">${netSign}${net}</b></div>
                 <div>密碼: <b>${info.pass}</b></div>
             </div>
@@ -688,19 +687,20 @@ function renderAdminList() {
                 <input id="topup-${u}" class="topup-inp" type="number" placeholder="輸入分數 (1~9999)">
                 <button class="topup-btn" style="background:#16a34a;" onclick="adminTopup('${u}',1)">補分</button>
                 <button class="topup-btn" style="background:#ea580c;" onclick="adminTopup('${u}',-1)">收回</button>
-                <button class="topup-btn" style="background:#dc2626;" onclick="adminZero('${u}')">全收</button>
-                <button class="topup-btn" style="background:#4f46e5;" onclick="adminClear('${u}')">清帳</button>
+                <button class="topup-btn" style="background:#dc2626;" onclick="adminClearBal('${u}')">全收</button>
+                <button class="topup-btn" style="background:#4f46e5;" onclick="adminResetStats('${u}')">清帳</button>
                 ${delBtn}
             </div>
         </div>`;
     }).join('');
 }
+
 async function adminTopup(u, dir = 1) {
     const val = parseFloat(document.getElementById('topup-' + u).value);
     if (isNaN(val) || val <= 0) return;
-    if (dir === -1 && db[u].balance < val) { alert('該會員餘額不足，無法收回這麼多！'); return; }
-    db[u].balance = Math.round((db[u].balance + val * dir) * 100) / 100;
-    if (dir === 1) db[u].totalIn = Math.round(((db[u].totalIn || 0) + val) * 100) / 100;
+    if (dir === -1 && db[u].balance < val) return;
+    db[u].balance = Math.round(((db[u].balance || 0) + val * dir) * 100) / 100;
+    db[u].totalIn = Math.round(((db[u].totalIn || 0) + val * dir) * 100) / 100;
     await saveDB();
     renderAdminList();
     updateUI();
@@ -708,13 +708,14 @@ async function adminTopup(u, dir = 1) {
 
 async function adminClearBal(u) {
     if (db[u].balance <= 0) return;
-    if (!confirm(`確定要收回「${u}」的全部餘額 ${db[u].balance} 分嗎？`)) return;
+    if (!confirm(`確定要收回「${u}」的全部餘額 ${db[u].balance} 嗎？`)) return;
+    const amt = db[u].balance;
     db[u].balance = 0;
+    db[u].totalIn = Math.round(((db[u].totalIn || 0) - amt) * 100) / 100;
     await saveDB();
     renderAdminList();
     updateUI();
 }
-
 async function adminResetStats(u) {
     if (!confirm(`確定要將「${u}」的總補分、總輸贏與每日報表全部歸零嗎？`)) return;
     db[u].totalIn = 0;
