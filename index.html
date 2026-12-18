@@ -792,7 +792,6 @@ function toggleBGM() {
     btn.style.color = bgmOn ? '#4ade80' : '#cbd5e1';
     if (bgmOn) playSoftNote(520, 0.12);
 }
-function initTables() {
     function seededRand(seed) {
     let x = Math.sin(seed * 9999.91) * 10000;
     return x - Math.floor(x);
