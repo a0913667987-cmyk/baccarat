@@ -1237,7 +1237,7 @@ function renderGoodRoadList() {
         const statusColor = st.phase === 'BETTING' ? '#4ade80' : (st.phase === 'SHUFFLING' ? '#facc15' : '#f87171');
         const statusTxt = st.phase === 'BETTING' ? `${st.timeLeft}s` : (st.phase === 'SHUFFLING' ? '洗牌中' : '開牌中');
 
-        return `<div style="background:#111827;border:1px solid #334155;border-radius:8px;margin-bottom:8px;overflow:hidden;" onclick="jumpToGoodTable(${i})">
+        return `<div class="gr-card-item" style="background:#111827;border:1px solid #334155;border-radius:8px;margin-bottom:8px;overflow:hidden;" onclick="jumpToGoodTable(${i})">
             <div style="background:#0f172a;padding:5px 8px;display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;border-bottom:1px solid #1e293b;">
                 <div><b style="color:#fde047;">${t.name}</b> <span style="color:#94a3b8;font-size:0.68rem;">限紅 1-5000</span></div>
                 <span style="color:${statusColor};font-weight:900;">${statusTxt}</span>
