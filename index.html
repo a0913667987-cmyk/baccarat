@@ -1298,9 +1298,12 @@ function quickGoodRoadBet(idx, side, e) {
     if (!curUser || !db[curUser]) return;
     if (db[curUser].balance < selectedChip) { alert('餘額不足，請先補分！'); return; }
     db[curUser].balance = Math.round((db[curUser].balance - selectedChip) * 100) / 100;
-    t.bets[side] = (t.bets[side] || 0) + selectedChip;
+        t.bets[side] = (t.bets[side] || 0) + selectedChip;
+    const grRound = getSyncTableState(idx).totalRound;
+    t.lastSyncRound = grRound;
     if (idx === curTable) {
         confirmed[side] = t.bets[side];
+        window.__realHandBets = { round: grRound, bets: { ...confirmed } };
         renderBetBadges();
     }
     saveDB(); updateUI(); renderGoodRoadList();
@@ -1540,25 +1543,25 @@ function startRound() {
     if (roundTimer) clearInterval(roundTimer);
     let dealingTriggeredRound = -1;
 
-    const tickSync = () => {
+        const tickSync = async () => {
         if (!curUser) return;
-        tables.forEach((t, idx) => {
+        for (let idx = 0; idx < tables.length; idx++) {
+            const t = tables[idx];
             const st = getSyncTableState(idx);
             t.phase = st.phase;
             t.timeLeft = st.timeLeft;
             if (idx !== curTable && t.lastSyncRound !== st.totalRound) {
                 const mBet = sumObj(t.bets);
-                if (mBet > 0 && t.lastSyncRound >= 0) {
-                    const prevH = getSyncHand(idx, t.lastSyncRound);
-                    const winAmt = calcHandWin(t.bets, prevH, t.noComm);
-                    settleUserMoney(mBet, winAmt);
+                if (mBet > 0) {
+                    const prevH = getSyncHand(idx, st.totalRound - 1);
+                    const winAmt = calcHandWin(t.bets, prevH, isNoCommission);
+                    await settleUserMoney(mBet, winAmt);
                     t.bets = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
                 }
                 rebuildSyncHistory(t, idx, st.totalRound);
             }
-        });
-
-        const curT = tables[curTable];
+        }
+    const curT = tables[curTable];
         const curSt = getSyncTableState(curTable);
         phase = curSt.phase;
         timeLeft = curSt.timeLeft;
