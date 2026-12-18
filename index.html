@@ -1666,8 +1666,7 @@ async function runDealPhase(syncRoundId) {
 
     const { pS, bS, code, is6, bp, pp } = h;
     const totalBet = sumObj(confirmed);
-    const win = calcHandWin(confirmed, h, noCommMode);
-    if (totalBet > 0) await settleUserMoney(totalBet, win);
+ const win = calcHandWin(confirmed, h, isNoCommission);
     lastBet = { ...confirmed };
         curT.history.push({ res: code, pts: Math.max(pS, bS), is6, bp, pp });
     await settleUserMoney(totalBet, win);
