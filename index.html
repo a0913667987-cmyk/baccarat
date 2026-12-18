@@ -1683,19 +1683,24 @@ async function playShuffleCutAnim() {
     m.style.display = 'none';
     bar.style.width = '0%';
 }
-let bgmTimer = null;
+
+syncFromCloud();
+    let bgmTimer = null;
 let bgmOn = false;
 
 function startBGM() {
     if (bgmOn) return;
     bgmOn = true;
-    const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63];
+    const btn = document.querySelector('button[onclick*="Music"], button[onclick*="music"]');
+    if (btn) btn.style.color = '#4ade80';
+
+    const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25, 587.33, 523.25, 440.00, 349.23];
     let step = 0;
-    bgmTimer = setInterval(() => {
+bgmTimer = setInterval(() => {
         if (!bgmOn) return;
-        const f = notes[step % notes.length];
-        playSoftNote(f, 0.45, 0.035, 'sine');
-        if (step % 4 === 0) playSoftNote(f / 2, 0.8, 0.04, 'triangle');
+        const freq = notes[step % notes.length];
+        playSoftNote(freq, 0.45, 0.035, 'sine');
+        if (step % 4 === 0) playSoftNote(freq / 2, 0.8, 0.04, 'triangle');
         step++;
     }, 650);
 }
@@ -1705,10 +1710,14 @@ function toggleBGM() {
         bgmOn = false;
         clearInterval(bgmTimer);
         bgmTimer = null;
+        const btn = document.querySelector('button[onclick*="Music"], button[onclick*="music"]');
+        if (btn) btn.style.color = '#94a3b8';
     } else {
         startBGM();
     }
 }
+</script>
+
 <div id="shuffle-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:1950;flex-direction:column;align-items:center;justify-content:center;padding:20px;">
     <div style="background:linear-gradient(180deg,#1e293b,#090d16);border:2px solid #facc15;border-radius:14px;padding:22px 26px;text-align:center;width:100%;max-width:340px;box-shadow:0 0 25px rgba(250,204,21,0.35);">
         <div style="color:#facc15;font-size:1.15rem;font-weight:900;margin-bottom:4px;">8 副牌換靴作業</div>
@@ -1723,27 +1732,5 @@ function toggleBGM() {
         </div>
     </div>
 </div>
-<script>
-window.onerror = function(m, u, l) { alert('第' + l + '行錯誤: ' + m); };
-(function() {
-    const btn = Array.from(document.querySelectorAll('button')).find(b => b.innerText && b.innerText.includes('會員登入'));
-    if (btn) {
-        btn.onclick = function() {
-            const u = (document.getElementById('inp-user') || {}).value || 'admin';
-            const p = (document.getElementById('inp-pass') || {}).value || '1234';
-            let localDb = JSON.parse(localStorage.getItem('hf_baccarat_db') || '{"admin":{"pass":"1234","balance":50000,"isAdmin":true}}');
-            if (!localDb[u] || localDb[u].pass !== p) { alert('帳號或密碼錯誤！'); return; }
-            window.db = localDb;
-            window.curUser = u;
-            const auth = document.getElementById('auth-screen');
-            if (auth) auth.style.display = 'none';
-            const admBtn = document.getElementById('admin-open-btn');
-            if (admBtn) admBtn.style.display = (u === 'admin') ? 'inline-block' : 'none';
-            if (typeof updateUI === 'function') updateUI();
-            if (typeof initTables === 'function') initTables();
-            if (typeof openLobby === 'function') openLobby();
-            if (typeof startBGM === 'function') startBGM();
-        };
-    }
-})();
-</script>
+</body>
+</html>
