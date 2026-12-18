@@ -467,15 +467,15 @@ function renderAllRoads() {
 </div>
 <div class="roads-wrap">
 <div class="roads-grid">
-<div id="bead-road" class="bead-road"></div>
-<div class="right-roads">
-<div id="big-road" class="big-road"></div>
-<div id="eye-road" class="eye-road"></div>
-<div class="low-roads">
-<div id="small-road" class="small-road"></div>
-<div id="cockroach-road" class="cockroach-road"></div>
-</div>
-</div>
+    <div id="bead-road" class="bead-road"></div>
+    <div class="right-roads">
+        <div id="big-road" class="big-road"></div>
+        <div class="bottom-3-roads">
+            <div id="eye-road" class="eye-road"></div>
+            <div id="small-road" class="small-road"></div>
+            <div id="cockroach-road" class="cockroach-road"></div>
+        </div>
+    </div>
 </div>
 <div class="road-footer">
 <div class="stat-pills">
@@ -995,7 +995,6 @@ function renderBetBadges() {
     });
     document.getElementById('led-bet').innerText = sumObj(confirmed) + sumObj(pending);
 }
-
 function getBigRoadCols(hist) {
     let cols = [], cur = null;
     hist.forEach(r => {
@@ -1003,8 +1002,8 @@ function getBigRoadCols(hist) {
             if (cur && cur.length > 0) cur[cur.length - 1].ties++;
             return;
         }
-        if (!cur || cur[0].res !== r.res) { cur = [{ res: r.res, ties: 0 }]; cols.push(cur); }
-        else cur.push({ res: r.res, ties: 0 });
+        if (!cur || cur[0].res !== r.res) { cur = [{ res: r.res, pts: r.pts ?? '', ties: 0 }]; cols.push(cur); }
+        else cur.push({ res: r.res, pts: r.pts ?? '', ties: 0 });
     });
     return cols;
 }
@@ -1015,70 +1014,106 @@ function getDerivedRoad(cols, off) {
         for (let r = 0; r < cols[c].length; r++) {
             if (c === off && r === 0) continue;
             if (r === 0) list.push(cols[c - 1].length === cols[c - 1 - off].length ? 'B' : 'P');
-            else {
-                const prevLen = cols[c - off].length;
-                list.push(r < prevLen ? 'B' : (r === prevLen ? 'P' : 'B'));
-            }
+            else list.push((cols[c - off] && cols[c - off][r]) ? 'B' : ((cols[c - off] && cols[c - off][r - 1]) ? 'P' : 'B'));
         }
     }
     return list;
 }
 
-function renderAllRoads(askSide = null) {
-    const raw = tables[curTable].history;
-    const hist = askSide ? [...raw, { res: askSide, is6: false, bp: false, pp: false, ask: true }] : raw;
-    let cB = 0, cP = 0, cT = 0, cBP = 0, cPP = 0;
-    raw.forEach(r => {
-        if (r.res === 'B') cB++; else if (r.res === 'P') cP++; else cT++;
-        if (r.bp) cBP++; if (r.pp) cPP++;
+function buildGridMatrix(items, maxCols, maxRows) {
+    const grid = Array.from({ length: maxRows }, () => Array(maxCols).fill(null));
+    let col = 0, row = 0, lastVal = null;
+    items.forEach(it => {
+        const val = typeof it === 'string' ? it : it.res;
+        if (lastVal === null) {
+            col = 0; row = 0;
+        } else if (val === lastVal) {
+            if (row + 1 < maxRows && !grid[row + 1][col]) {
+                row++;
+            } else {
+                col++;
+            }
+        } else {
+            col++;
+            while (col < maxCols && grid[0][col]) col++;
+            row = 0;
+        }
+        if (col < maxCols) grid[row][col] = it;
+        lastVal = val;
     });
-    document.getElementById('cnt-B').innerText = cB;
-    document.getElementById('cnt-P').innerText = cP;
-    document.getElementById('cnt-T').innerText = cT;
-    document.getElementById('cnt-BP').innerText = cBP;
-    document.getElementById('cnt-PP').innerText = cPP;
-    document.getElementById('cnt-ALL').innerText = raw.length;
-
-    const bead = document.getElementById('bead-road');
-    bead.innerHTML = '';
-    const bSlice = hist.slice(-36);
-    for (let i = 0; i < 36; i++) {
-        const c = Math.floor(i / 6), r = i % 6, it = bSlice[i];
-        let h = '';
-        if (it) {
-            const lbl = it.res === 'B' ? '庄' : (it.res === 'P' ? '闲' : '和');
-            h = `<div class="bead-dot bg-${it.res} ${it.ask ? 'ask-blink' : ''}">${lbl}${it.bp ? '<span class="dot-bp"></span>' : ''}${it.pp ? '<span class="dot-pp"></span>' : ''}</div>`;
-        }
-        bead.innerHTML += `<div class="r-cell" style="grid-column:${c+1};grid-row:${r+1};">${h}</div>`;
-    }
-
-    const big = document.getElementById('big-road');
-    big.innerHTML = '';
-    const cols = getBigRoadCols(hist);
-    const sCols = cols.slice(-18);
-    for (let r = 0; r < 6; r++) {
-        for (let c = 0; c < 18; c++) {
-            const cell = sCols[c] && sCols[c][r];
-            const isAsk = askSide && c === sCols.length - 1 && cell && r === sCols[c].length - 1;
-            big.innerHTML += `<div class="r-cell">${cell ? `<div class="big-hollow-${cell.res} ${isAsk ? 'ask-blink' : ''}"></div>${cell.ties > 0 ? '<div class="tie-slash"></div>' : ''}` : ''}</div>`;
-        }
-    }
-
-    const drawSub = (id, arr, maxC, pfx) => {
-        const el = document.getElementById(id);
-        el.innerHTML = '';
-        const sl = arr.slice(-(maxC * 3));
-        for (let i = 0; i < maxC * 3; i++) {
-            const c = Math.floor(i / 3), r = i % 3, v = sl[i];
-            const isAsk = askSide && i === sl.length - 1;
-            el.innerHTML += `<div class="r-cell" style="grid-column:${c+1};grid-row:${r+1};">${v ? `<div class="${pfx}-${v} ${isAsk ? 'ask-blink' : ''}"></div>` : ''}</div>`;
-        }
-    };
-    drawSub('eye-road', getDerivedRoad(cols, 1), 28, 'eye');
-    drawSub('small-road', getDerivedRoad(cols, 2), 14, 'sm');
-    drawSub('cockroach-road', getDerivedRoad(cols, 3), 14, 'ck');
+    return grid;
 }
 
+function renderAllRoads() {
+    const hist = tables[curTable].history;
+    let cnt = { B: 0, P: 0, T: 0, BP: 0, PP: 0 };
+    hist.forEach(h => { cnt[h.res]++; if (h.bp) cnt.BP++; if (h.pp) cnt.PP++; });
+    document.getElementById('cnt-B').innerText = cnt.B;
+    document.getElementById('cnt-P').innerText = cnt.P;
+    document.getElementById('cnt-T').innerText = cnt.T;
+    document.getElementById('cnt-BP').innerText = cnt.BP;
+    document.getElementById('cnt-PP').innerText = cnt.PP;
+    document.getElementById('cnt-ALL').innerText = hist.length;
+
+    const beadEl = document.getElementById('bead-road'); beadEl.innerHTML = '';
+    const recent36 = hist.slice(-36);
+    for (let i = 0; i < 36; i++) {
+        const c = document.createElement('div'); c.className = 'r-cell';
+        const d = recent36[i];
+        if (d) {
+            const dot = document.createElement('div'); dot.className = `bead-dot bg-${d.res}`;
+            dot.innerText = d.is6 ? '6' : (d.res === 'B' ? '庄' : (d.res === 'P' ? '闲' : '和'));
+            if (d.bp) dot.innerHTML += '<span class="dot-bp"></span>';
+            if (d.pp) dot.innerHTML += '<span class="dot-pp"></span>';
+            c.appendChild(dot);
+        }
+        beadEl.appendChild(c);
+    }
+
+    const cols = getBigRoadCols(hist);
+    const bigMatrix = buildGridMatrix(cols.flat().slice(-90), 18, 6);
+    const bigEl = document.getElementById('big-road'); bigEl.innerHTML = '';
+    for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 18; c++) {
+            const cell = document.createElement('div'); cell.className = 'r-cell';
+            const it = bigMatrix[r][c];
+            if (it) {
+                cell.innerHTML = `<div class="big-hollow-${it.res}">${it.pts !== '' ? it.pts : ''}</div>${it.ties ? '<div class="tie-slash"></div>' : ''}`;
+            }
+            bigEl.appendChild(cell);
+        }
+    }
+
+    const renderSub = (id, list, cls) => {
+        const el = document.getElementById(id); el.innerHTML = '';
+        const mat = buildGridMatrix(list.slice(-60), 12, 6);
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 12; c++) {
+                const cell = document.createElement('div'); cell.className = 'r-cell';
+                const v = mat[r][c];
+                if (v) cell.innerHTML = `<div class="${cls}-${v}"></div>`;
+                el.appendChild(cell);
+            }
+        }
+    };
+    renderSub('eye-road', getDerivedRoad(cols, 1), 'eye');
+    renderSub('small-road', getDerivedRoad(cols, 2), 'sm');
+    renderSub('cockroach-road', getDerivedRoad(cols, 3), 'ck');
+
+    const bAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'B' }]), 1).slice(-1)[0] || 'B';
+    const sAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'B' }]), 2).slice(-1)[0] || 'B';
+    const cAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'B' }]), 3).slice(-1)[0] || 'B';
+    document.getElementById('ask-b-1').className = `eye-${bAsk}`;
+    document.getElementById('ask-b-2').className = `sm-${sAsk}`;
+    document.getElementById('ask-b-3').className = `ck-${cAsk}`;
+
+    const pbAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'P' }]), 1).slice(-1)[0] || 'P';
+    const psAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'P' }]), 2).slice(-1)[0] || 'P';
+    const pcAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'P' }]), 3).slice(-1)[0] || 'P';
+    document.getElementById('ask-p-1').className = `eye-${pbAsk}`;
+    document.getElementById('ask-p-2').className = `sm-${psAsk}`;
+    document.getElementById('ask-p-3').className = `ck-${pcAsk}`;
+}
 function askRoad(side) { renderAllRoads(side); setTimeout(() => renderAllRoads(null), 2200); }
 
 function openLobby() {
