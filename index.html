@@ -1100,5 +1100,19 @@ function startRound() {
     roundTimer = setInterval(tickSync, 1000);
 }
 </script>
+    <script>
+window.onerror = function(msg, url, line) {
+    const el = document.getElementById('auth-msg');
+    if (el) { el.style.color = '#f87171'; el.innerText = '出錯第 ' + line + ' 行：' + msg; }
+};
+setTimeout(function() {
+    const el = document.getElementById('auth-msg');
+    if (el && typeof handleLogin !== 'function') {
+        el.style.color = '#f87171';
+        el.innerText = '偵測到某段結尾少了一個大括號 } 導致登入未啟動';
+    }
+}, 500);
+</script>
+
 </body>
 </html>
