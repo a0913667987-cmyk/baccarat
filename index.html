@@ -126,6 +126,12 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 .swap-room-btn { width: 30px; height: 30px; border-radius: 50%; background: #1e293b; border: 1.5px solid #64748b; color: #f8fafc; font-size: 0.95rem; font-weight: bold; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .swap-room-btn:active { transform: rotate(180deg); transition: 0.2s; }
 #helper-fab { display: none !important; }
+#goodroad-modal { align-items: flex-end !important; justify-content: center !important; padding: 0 !important; background: rgba(0,0,0,0.65) !important; }
+.gr-drawer-box { width: 100%; max-width: 520px; height: 68vh; background: #1c1917; border-top: 2px solid #ca8a04; border-radius: 14px 14px 0 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 -6px 24px rgba(0,0,0,0.9); }
+.gr-drawer-head { background: linear-gradient(180deg, #292524, #1c1917); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #44403c; flex-shrink: 0; }
+#gr-list-body { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.gr-card-item { flex-shrink: 0; background: #111827; border: 1px solid #44403c; border-radius: 8px; overflow: hidden; }
+.gr-drawer-chips { background: #0c0a09; padding: 6px 8px; display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #44403c; flex-shrink: 0; }
 .roads-wrap { background: #fff; color: #000; border-top: 2px solid #334155; }
 .roads-grid { display: grid; grid-template-columns: 31% 69%; height: 150px; border-bottom: 1px solid #cbd5e1; }
 .bead-road { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); border-right: 1.5px solid #94a3b8; }
@@ -436,17 +442,28 @@ body { background: #070b12; color: #fff; min-height: 100vh; display: flex; flex-
 </div>
 
 <div id="helper-fab"><span>好路</span>推薦</div>
-
-<div id="goodroad-modal">
-<div class="gr-sheet">
-<div class="gr-header">
-<span>好路推薦（點擊進桌或直接押注）</span>
-<button class="top-btn" style="background:#dc2626;border:none;padding:4px 10px;" onclick="document.getElementById('goodroad-modal').style.display='none'">✖</button>
+<div id="goodroad-modal" class="modal-mask" style="display:none;" onclick="if(event.target===this)closeGoodRoad()">
+    <div class="gr-drawer-box">
+        <div class="gr-drawer-head">
+            <div style="width:28px;"></div>
+            <div style="color:#fde047;font-weight:900;font-size:0.95rem;display:flex;align-items:center;gap:6px;">
+                <span>好路投注</span>
+                <span style="background:#dc2626;color:#fff;font-size:0.72rem;padding:1px 7px;border-radius:10px;border:1px solid #fca5a5;">10</span>
+            </div>
+            <button onclick="closeGoodRoad()" style="background:none;border:none;color:#d6d3d1;font-size:1.2rem;font-weight:bold;cursor:pointer;">✕</button>
+        </div>
+        <div id="gr-list-body"></div>
+        <div class="gr-drawer-chips">
+            <div class="dg-chip ch-1" onclick="pickChip(1, this)">1</div>
+            <div class="dg-chip ch-5" onclick="pickChip(5, this)">5</div>
+            <div class="dg-chip ch-10" onclick="pickChip(10, this)">10</div>
+            <div class="dg-chip ch-100 active" onclick="pickChip(100, this)">100</div>
+            <div class="dg-chip ch-500" onclick="pickChip(500, this)">500</div>
+            <div class="dg-chip ch-1000" onclick="pickChip(1000, this)">1000</div>
+            <div class="dg-chip ch-5000" onclick="pickChip(5000, this)">5000</div>
+        </div>
+    </div>
 </div>
-<div class="gr-list" id="gr-list-body"></div>
-</div>
-</div>
-
 <div id="report-modal">
 <div class="rep-box">
 <div class="rep-title">遊戲報表</div>
