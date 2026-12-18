@@ -1708,17 +1708,25 @@ setInterval(async function() {
     if (active && admModal.contains(active) && active.tagName === 'INPUT') return;
     try {
         if (typeof syncFromCloud === 'function') await syncFromCloud();
-        if (typeof db === 'object' && db) {
-            Object.keys(db).forEach(u => {
-                const info = db[u];
-                const topup = Number(info.totalTopup || 0);
-                const bal = Number(info.balance || 0);
-                info.totalWin = bal - topup;
-            });
-            if (typeof renderAdminList === 'function') renderAdminList();
-        }
+        if (typeof renderAdminList === 'function') renderAdminList();
     } catch (e) {}
-}, 2500);
+    admModal.querySelectorAll('div').forEach(card => {
+        const txt = card.innerText || '';
+        if (txt.includes('總補分：') && txt.includes('餘額：') && txt.includes('總輸贏：') && card.children.length <= 5) {
+            const mTop = txt.match(/總補分：\s*(-?\d+)/);
+            const mBal = txt.match(/餘額：\s*(-?\d+)/);
+            if (mTop && mBal) {
+                const net = Number(mBal[1]) - Number(mTop[1]);
+                card.querySelectorAll('div, span').forEach(el => {
+                    if (el.children.length === 0 && el.innerText.includes('總輸贏：')) {
+                        const sign = net > 0 ? '+' : '';
+                        el.innerHTML = `總輸贏：<b style="color:${net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#e2e8f0')};">${sign}${net}</b>`;
+                    }
+                });
+            }
+        }
+    });
+}, 1500);
 </script>
 </body>
 </html>
