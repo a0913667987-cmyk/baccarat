@@ -676,9 +676,8 @@ function renderAdminList() {
         const net = Math.round((bal - totalIn) * 100) / 100;
         const netColor = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#e2e8f0');
         const netSign = net > 0 ? '+' : '';
-        const delBtn = u !== 'admin' ? `<button class="topup-btn" style="background:#475569;" onclick="adminDel('${u}')">刪帳</button>` : '';
-        return `<div class="user-row">
-                    const delBtn = u !== 'admin' ? `<button class="topup-btn" style="background:#475569;" onclick="adminDeleteUser('${u}')">刪帳</button>` : '';
+                return `<div class="user-row">
+            <div class="user-info"><b>👤 ${u} ${info.isAdmin ? '(管理員)' : ''}</b><span style="color:#facc15;font-weight:bold;">餘額: ${bal}</span></div>
             <div class="user-stats">
                 <div>總補分: <b>${totalIn}</b></div>
                 <div>總輸贏: <b style="color:${netColor};">${netSign}${net}</b></div>
@@ -690,7 +689,6 @@ function renderAdminList() {
                 <button class="topup-btn" style="background:#ea580c;" onclick="adminTopup('${u}',-1)">收回</button>
                 <button class="topup-btn" style="background:#dc2626;" onclick="adminClearBal('${u}')">全收</button>
                 <button class="topup-btn" style="background:#4f46e5;" onclick="adminResetStats('${u}')">清帳</button>
-                ${delBtn}
             </div>
         </div>`;
     }).join('');
