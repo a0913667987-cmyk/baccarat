@@ -1309,20 +1309,22 @@ async function runDealPhase() {
     document.getElementById('led-win').innerText = Math.floor(win);
     renderAllRoads();
     if (document.getElementById('multitable-modal').style.display === 'flex') renderMultiList();
+        renderShoeTrack();
     const inLobby = document.getElementById('lobby-modal').style.display === 'flex';
     if (inLobby) {
         openLobby();
         await sleep(1200);
     } else {
-        document.getElementById('res-p-score').innerText = pS;
-        document.getElementById('res-b-score').innerText = bS;
-        document.getElementById('res-p-cards').innerHTML = pCards.map(c => `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
-        document.getElementById('res-b-cards').innerHTML = bCards.map(c => `<div class="p-card ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
-        document.getElementById('res-win-banner').innerText = resTxt;
-        document.getElementById('res-win-money').innerText = `贏得 +${Math.floor(win)} 分`;
-        document.getElementById('big-result-modal').style.display = 'flex';
+        document.getElementById('vs-p-num').innerText = pS;
+        document.getElementById('vs-b-num').innerText = bS;
+        document.getElementById('vs-p-cards').innerHTML = pCards.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
+        document.getElementById('vs-b-cards').innerHTML = bCards.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
+        const shield = document.getElementById('vs-win-shield');
+        shield.innerText = resTxt + (win > 0 ? ` +${Math.floor(win)}` : '');
+        shield.className = 'vs-win-shield win-' + code;
+        document.getElementById('vs-overlay').style.display = 'flex';
         await sleep(3200);
-        document.getElementById('big-result-modal').style.display = 'none';
+        document.getElementById('vs-overlay').style.display = 'none';
     }
         if (!inLobby && needShuffleNow) {
         await playShuffleCutAnim();
