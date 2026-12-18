@@ -1626,6 +1626,7 @@ async function settleUserMoney(totalBet, win) {
     } finally {
         isSettling = false;
     }
+}
 async function runDealPhase(syncRoundId) {
     const curT = tables[curTable];
     const h = getSyncHand(curTable, syncRoundId);
