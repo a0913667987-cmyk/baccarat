@@ -978,6 +978,7 @@ function confirmBet() {
         confirmed[k] = (confirmed[k] || 0) + pending[k];
         pending[k] = 0;
     }
+        window.__realHandBets = { round: getSyncTableState(curTable).totalRound, bets: { ...confirmed } };
     tables[curTable].bets = { ...confirmed };
     tables[curTable].pend = { ...pending };
     saveDB();
