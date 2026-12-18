@@ -678,6 +678,7 @@ function renderAdminList() {
     const box = document.getElementById('admin-user-list');
     box.innerHTML = Object.keys(db).map(u => {
         const info = db[u];
+        const delBtn = u !== 'admin' ? `<button class="topup-btn" style="background:#475569;" onclick="adminDeleteUser('${u}')">刪帳</button>` : '';
         return `<div class="user-row">
             <div class="user-info"><b>👤 ${u} ${info.isAdmin ? '(管理員)' : ''}</b><span style="color:#facc15;font-weight:bold;">餘額: ${info.balance}</span></div>
             <div class="user-stats">
@@ -690,6 +691,8 @@ function renderAdminList() {
                 <button class="topup-btn" onclick="adminTopup('${u}', 1)">補分</button>
                 <button class="topup-btn" style="background:#ea580c;" onclick="adminTopup('${u}', -1)">收回</button>
                 <button class="topup-btn" style="background:#dc2626;" onclick="adminClearBal('${u}')">全收</button>
+                <button class="topup-btn" style="background:#7c3aed;" onclick="adminResetStats('${u}')">清帳</button>
+                ${delBtn}
             </div>
         </div>`;
     }).join('');
@@ -715,6 +718,23 @@ async function adminClearBal(u) {
     updateUI();
 }
 
+async function adminResetStats(u) {
+    if (!confirm(`確定要將「${u}」的總補分、總輸贏與每日報表全部歸零嗎？`)) return;
+    db[u].totalIn = 0;
+    db[u].totalNet = 0;
+    db[u].daily = {};
+    await saveDB();
+    renderAdminList();
+    updateUI();
+}
+
+async function adminDeleteUser(u) {
+    if (u === 'admin') return;
+    if (!confirm(`⚠️ 確定要永久刪除帳號「${u}」嗎？刪除後無法恢復！`)) return;
+    delete db[u];
+    await saveDB();
+    renderAdminList();
+}
     const ROOMS = ['如意廳 (EB01)', '發財廳 (EB02)', '至尊廳 (EB03)', '皇冠廳 (EB04)', '尊爵廳 (EB05)', '金殿廳 (EB06)', '龍騰廳 (EB07)', '鳳舞廳 (EB08)', '鴻運廳 (EB09)', '巔峰廳 (EB10)'];
 const LIMITS = { player: 5000, banker: 5000, tie: 5000, ppair: 500, bpair: 500, s6: 500 };
 let tables = [], curTable = 0, selectedChip = 100, phase = 'BETTING', timeLeft = 15, roundTimer = null;
