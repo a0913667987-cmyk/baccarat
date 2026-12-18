@@ -1724,21 +1724,23 @@ function toggleBGM() {
     </div>
 </div>
 <script>
-setTimeout(function() {
-    if (typeof handleLogin !== 'function') {
-        const code = document.scripts[0].textContent;
-        const lines = code.split('\n');
-        let bal = 0, lastOpenLine = 1, lastFunc = '';
-        lines.forEach((l, i) => {
-            if (l.includes('function ')) lastFunc = l.trim();
-            for (const ch of l) {
-                if (ch === '{') { if (bal === 0) { lastOpenLine = i + 1; } bal++; }
-                if (ch === '}') bal--;
-            }
-        });
-        alert('括號不對稱（差值 ' + bal + '）！最後未關閉的函式在 script 第 ' + lastOpenLine + ' 行附近：' + lastFunc);
+window.handleLogin = async function() {
+    try { await syncFromCloud(); } catch(e) {}
+    const u = (document.getElementById('inp-user') || {}).value.trim();
+    const p = (document.getElementById('inp-pass') || {}).value.trim();
+    if (!db[u] || db[u].pass !== p) {
+        const msg = document.getElementById('auth-msg');
+        if (msg) { msg.style.color = '#f87171'; msg.innerText = '帳號或密碼錯誤！'; }
+        return;
     }
-}, 500);
+    curUser = u;
+    const auth = document.getElementById('auth-screen');
+    if (auth) auth.style.display = 'none';
+    const admBtn = document.getElementById('admin-open-btn');
+    if (admBtn) admBtn.style.display = (u === 'admin' && db[u].isAdmin) ? 'inline-block' : 'none';
+    try { updateUI(); } catch(e) {}
+    try { initTables(); } catch(e) {}
+    try { openLobby(); } catch(e) {}
+    try { startBGM(); } catch(e) {}
+};
 </script>
-</body>
-</html>
