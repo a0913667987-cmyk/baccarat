@@ -1609,19 +1609,24 @@ function calcHandWin(bets, h, noComm) {
     if (bets.s6 > 0 && is6) win += bets.s6 * (h.b.length === 2 ? 13 : 21);
     return win;
 }
-
+let isSettling = false;
 async function settleUserMoney(totalBet, win) {
     if (totalBet <= 0 || !curUser || !db[curUser]) return;
-    const netChange = win - totalBet;
-    db[curUser].balance = Math.round((db[curUser].balance + win) * 100) / 100;
-    db[curUser].totalNet = Math.round((db[curUser].totalNet + netChange) * 100) / 100;
-    const today = new Date().toLocaleDateString('sv-SE');
-    if (!db[curUser].daily) db[curUser].daily = {};
-    if (!db[curUser].daily[today]) db[curUser].daily[today] = { bet: 0, net: 0 };
-    db[curUser].daily[today].bet += totalBet;
-    db[curUser].daily[today].net = Math.round((db[curUser].daily[today].net + netChange) * 100) / 100;
-    await saveDB();
-    updateUI();
+    isSettling = true;
+    try {
+        const netChange = Math.round((win - totalBet) * 100) / 100;
+        db[curUser].balance = Math.round(((db[curUser].balance || 0) + win) * 100) / 100;
+        db[curUser].totalNet = Math.round(((db[curUser].totalNet || 0) + netChange) * 100) / 100;
+        const today = new Date().toLocaleDateString('zh-TW');
+        if (!db[curUser].daily) db[curUser].daily = {};
+        if (!db[curUser].daily[today]) db[curUser].daily[today] = { bet: 0, net: 0 };
+        db[curUser].daily[today].bet += totalBet;
+        db[curUser].daily[today].net = Math.round((db[curUser].daily[today].net + netChange) * 100) / 100;
+        updateUI();
+        await saveDB();
+    } finally {
+        isSettling = false;
+    }
 }
 async function runDealPhase(syncRoundId) {
     const curT = tables[curTable];
