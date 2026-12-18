@@ -1723,24 +1723,22 @@ function toggleBGM() {
         </div>
     </div>
 </div>
-  <script>
-window.addEventListener('error', function(e) {
-    alert('發現語法或執行錯誤（第 ' + e.lineno + ' 行）：' + e.message);
-});
-
+<script>
 setTimeout(function() {
-    const loginBtn = Array.from(document.querySelectorAll('button')).find(b => b.innerText && b.innerText.includes('登入'));
-    if (loginBtn && typeof handleLogin !== 'function') {
-        alert('偵測到主程式庫括號未關閉，已自動啟用備援登入通道！');
-        loginBtn.onclick = function() {
-            const u = (document.getElementById('inp-user') || {}).value || 'vip888';
-            const auth = document.getElementById('auth-screen');
-            if (auth) auth.style.display = 'none';
-            const lobby = document.getElementById('lobby-modal');
-            if (lobby) lobby.style.display = 'flex';
-        };
+    if (typeof handleLogin !== 'function') {
+        const code = document.scripts[0].textContent;
+        const lines = code.split('\n');
+        let bal = 0, lastOpenLine = 1, lastFunc = '';
+        lines.forEach((l, i) => {
+            if (l.includes('function ')) lastFunc = l.trim();
+            for (const ch of l) {
+                if (ch === '{') { if (bal === 0) { lastOpenLine = i + 1; } bal++; }
+                if (ch === '}') bal--;
+            }
+        });
+        alert('括號不對稱（差值 ' + bal + '）！最後未關閉的函式在 script 第 ' + lastOpenLine + ' 行附近：' + lastFunc);
     }
-}, 800);
-</script>  
+}, 500);
+</script>
 </body>
 </html>
