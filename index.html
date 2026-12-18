@@ -1740,5 +1740,19 @@ syncFromCloud();
         </div>
     </div>
 </div>
+    <script>
+window.onerror = function(msg, url, line) {
+    const el = document.getElementById('auth-msg');
+    if (el) { el.style.color = '#f87171'; el.innerText = '錯誤第 ' + line + ' 行：' + msg; }
+    else { alert('錯誤第 ' + line + ' 行：' + msg); }
+};
+setTimeout(function() {
+    const el = document.getElementById('auth-msg');
+    if (el && typeof handleLogin !== 'function') {
+        el.style.color = '#f87171';
+        el.innerText = '偵測到某處少了一個大括號 } 導致登入未載入';
+    }
+}, 500);
+</script>
 </body>
 </html>
