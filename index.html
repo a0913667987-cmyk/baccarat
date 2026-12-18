@@ -649,30 +649,52 @@ function openAdmin() {
 }
 
 function closeAdmin() { document.getElementById('admin-modal').style.display = 'none'; }
+    let adminSyncTimer = null;
+function startAdminAutoSync() {
+    if (adminSyncTimer) clearInterval(adminSyncTimer);
+    adminSyncTimer = setInterval(async () => {
+        const adm = document.getElementById('admin-modal');
+        if (!adm || adm.style.display === 'none') {
+            clearInterval(adminSyncTimer);
+            adminSyncTimer = null;
+            return;
+        }
+        const active = document.activeElement;
+        if (active && adm.contains(active) && active.tagName === 'INPUT') return;
+        await syncFromCloud();
+        renderAdminList();
+    }, 2000);
+}
+
 function renderAdminList() {
+    if (!adminSyncTimer) startAdminAutoSync();
     const box = document.getElementById('admin-user-list');
     box.innerHTML = Object.keys(db).map(u => {
         const info = db[u];
-        const delBtn = u !== 'admin' ? `<button class="topup-btn" style="background:#475569;" onclick="adminDeleteUser('${u}')">刪帳</button>` : '';
+        const topup = Number(info.totalTopup || 0);
+        const bal = Number(info.balance || 0);
+        const net = bal - topup;
+        const netColor = net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#e2e8f0');
+        const netSign = net > 0 ? '+' : '';
+        const delBtn = u !== 'admin' ? `<button class="topup-btn" style="background:#475569;" onclick="adminDel('${u}')">刪帳</button>` : '';
         return `<div class="user-row">
-            <div class="user-info"><b>👤 ${u} ${info.isAdmin ? '(管理員)' : ''}</b><span style="color:#facc15;font-weight:bold;">餘額: ${info.balance}</span></div>
+            <div class="user-info"><b>👤 ${u} ${info.isAdmin ? '(管理員)' : ''}</b><span style="color:#facc15;font-weight:bold;">餘額: ${bal}</span></div>
             <div class="user-stats">
-                <div>總補分: <b>${info.totalIn || 0}</b></div>
-                <div>總輸贏: <b style="color:${(info.totalNet||0)>=0?'#4ade80':'#f87171'}">${info.totalNet || 0}</b></div>
+                <div>總補分: <b>${topup}</b></div>
+                <div>總輸贏: <b style="color:${netColor};">${netSign}${net}</b></div>
                 <div>密碼: <b>${info.pass}</b></div>
             </div>
             <div class="topup-bar">
-                <input id="topup-${u}" class="topup-input" type="number" min="1" max="99999" placeholder="輸入分數 (1~99999)">
-                <button class="topup-btn" onclick="adminTopup('${u}', 1)">補分</button>
-                <button class="topup-btn" style="background:#ea580c;" onclick="adminTopup('${u}', -1)">收回</button>
-                <button class="topup-btn" style="background:#dc2626;" onclick="adminClearBal('${u}')">全收</button>
-                <button class="topup-btn" style="background:#7c3aed;" onclick="adminResetStats('${u}')">清帳</button>
+                <input id="topup-${u}" class="topup-inp" type="number" placeholder="輸入分數 (1~9999)">
+                <button class="topup-btn" style="background:#16a34a;" onclick="adminTopup('${u}',1)">補分</button>
+                <button class="topup-btn" style="background:#ea580c;" onclick="adminTopup('${u}',-1)">收回</button>
+                <button class="topup-btn" style="background:#dc2626;" onclick="adminZero('${u}')">全收</button>
+                <button class="topup-btn" style="background:#4f46e5;" onclick="adminClear('${u}')">清帳</button>
                 ${delBtn}
             </div>
         </div>`;
     }).join('');
 }
-
 async function adminTopup(u, dir = 1) {
     const val = parseFloat(document.getElementById('topup-' + u).value);
     if (isNaN(val) || val <= 0) return;
@@ -1598,34 +1620,45 @@ async function settleUserMoney(totalBet, win) {
     await saveDB();
     updateUI();
 }
-
 async function runDealPhase(syncRoundId) {
     const curT = tables[curTable];
     const h = getSyncHand(curTable, syncRoundId);
+    if (sumObj(pending) > 0 && sumObj(confirmed) === 0) {
+        const pTotal = sumObj(pending);
+        if ((db[curUser].balance || 0) >= pTotal) {
+            db[curUser].balance -= pTotal;
+            confirmed = { ...pending };
+            pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
+            curT.bets = { ...confirmed };
+            renderBetBadges();
+            updateUI();
+        }
+    }
     const hasBet = sumObj(confirmed) > 0;
     const sqMode = hasBet && sqPref !== 'none';
-    document.getElementById('sq-bar').style.display = sqMode ? 'grid' : 'none';
+    const sqBar = document.getElementById('sq-bar');
+    if (sqBar) sqBar.style.display = sqMode ? 'flex' : 'none';
 
     pCards = []; bCards = []; renderHands();
-    const cP1 = { ...h.p[0], hidden: false }, cB1 = { ...h.b[0], hidden: false };
-    const cP2 = { ...h.p[1], hidden: sqMode && sqPref !== 'banker' };
-    const cB2 = { ...h.b[1], hidden: sqMode && sqPref !== 'player' };
+    const cP1 = { ...h.p[0], hidden: false };
+    const cB1 = { ...h.b[0], hidden: false };
+    const cP2 = { ...h.p[1], hidden: sqMode };
+    const cB2 = { ...h.b[1], hidden: sqMode };
 
     await armDeliver('player', cP1);
     await armDeliver('banker', cB1);
     await armDeliver('player', cP2);
     await armDeliver('banker', cB2);
 
-    if (h.p[2]) await armDeliver('player', { ...h.p[2], hidden: sqMode && sqPref !== 'banker' });
-    if (h.b[2]) await armDeliver('banker', { ...h.b[2], hidden: sqMode && sqPref !== 'player' });
+    if (h.p[2]) await armDeliver('player', { ...h.p[2], hidden: false });
+    if (h.b[2]) await armDeliver('banker', { ...h.b[2], hidden: false });
 
-    if (sqMode) { await sleep(1500); revealAll(); await sleep(400); }
+    if (sqMode) { await sleep(1500); revealAll(); }
 
     const { pS, bS, code, is6, bp, pp } = h;
     const totalBet = sumObj(confirmed);
-    const win = calcHandWin(confirmed, h, curT.noComm);
-    const resTxt = code === 'P' ? '闲赢' : (code === 'B' ? (is6 ? '庄赢 (幸运6)' : '庄赢') : '和局');
-
+    const win = calcHandWin(confirmed, h, noCommMode);
+    if (totalBet > 0) await settleUserMoney(totalBet, win);
     lastBet = { ...confirmed };
         curT.history.push({ res: code, pts: Math.max(pS, bS), is6, bp, pp });
     await settleUserMoney(totalBet, win);
@@ -1700,33 +1733,5 @@ syncFromCloud();
         </div>
     </div>
 </div>
-<script>
-setInterval(async function() {
-    const admModal = document.getElementById('admin-modal');
-    if (!admModal || admModal.style.display === 'none') return;
-    const active = document.activeElement;
-    if (active && admModal.contains(active) && active.tagName === 'INPUT') return;
-    try {
-        if (typeof syncFromCloud === 'function') await syncFromCloud();
-        if (typeof renderAdminList === 'function') renderAdminList();
-    } catch (e) {}
-    admModal.querySelectorAll('div').forEach(card => {
-        const txt = card.innerText || '';
-        if (txt.includes('總補分：') && txt.includes('餘額：') && txt.includes('總輸贏：') && card.children.length <= 5) {
-            const mTop = txt.match(/總補分：\s*(-?\d+)/);
-            const mBal = txt.match(/餘額：\s*(-?\d+)/);
-            if (mTop && mBal) {
-                const net = Number(mBal[1]) - Number(mTop[1]);
-                card.querySelectorAll('div, span').forEach(el => {
-                    if (el.children.length === 0 && el.innerText.includes('總輸贏：')) {
-                        const sign = net > 0 ? '+' : '';
-                        el.innerHTML = `總輸贏：<b style="color:${net > 0 ? '#4ade80' : (net < 0 ? '#f87171' : '#e2e8f0')};">${sign}${net}</b>`;
-                    }
-                });
-            }
-        }
-    });
-}, 1500);
-</script>
 </body>
 </html>
