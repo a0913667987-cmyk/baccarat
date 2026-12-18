@@ -1029,6 +1029,123 @@ function getDerivedRoad(cols, off) {
         }
     }
     return list;
+    function detectGoodRoad(cols) {
+    if (!cols || cols.length < 3) return null;
+    const last = cols[cols.length - 1];
+    const sideName = last[0].res === 'B' ? '莊' : '閒';
+
+    if (last.length >= 4) return `長${sideName} (${last.length}連)`;
+
+    if (cols.length >= 4) {
+        const last4 = cols.slice(-4);
+        if (last4.every(c => c.length === 1)) return '大路單跳';
+        if (last4.every(c => c.length === 2)) return '兩房兩廳';
+        const is1212 = (last4[0].length === 1 && last4[1].length === 2 && last4[2].length === 1 && last4[3].length === 2) ||
+                       (last4[0].length === 2 && last4[1].length === 1 && last4[2].length === 2 && last4[3].length === 1);
+        if (is1212) return '一房兩廳';
+    }
+
+    if (cols.length >= 3) {
+        const last3 = cols.slice(-3);
+        if (last3.every(c => c.length >= 2)) return '拍拍黐';
+    }
+    return null;
+}
+
+function buildBigRoadGrid(cols, maxCols, maxRows) {
+    const grid = Array.from({ length: maxRows }, () => Array(maxCols).fill(null));
+    const recentCols = cols.slice(-maxCols);
+    let col = 0;
+    recentCols.forEach(cItems => {
+        while (col < maxCols && grid[0][col]) col++;
+        if (col >= maxCols) return;
+        let curC = col, curR = 0;
+        cItems.forEach((it, idx) => {
+            if (idx === 0) {
+                grid[0][curC] = it;
+            } else if (curR + 1 < maxRows && !grid[curR + 1][curC]) {
+                curR++;
+                grid[curR][curC] = it;
+            } else {
+                curC++;
+                if (curC < maxCols) grid[curR][curC] = it;
+            }
+        });
+        col++;
+    });
+    return grid;
+}
+
+function buildGridMatrix(items, maxCols, maxRows) {
+    let cols = [], cur = null;
+    items.forEach(it => {
+        const val = typeof it === 'string' ? it : it.res;
+        if (!cur || cur[0].res !== val) { cur = [{ res: val }]; cols.push(cur); }
+        else cur.push({ res: val });
+    });
+    return buildBigRoadGrid(cols, maxCols, maxRows);
+}
+
+function renderAllRoads() {
+    const hist = tables[curTable].history;
+    let cnt = { B: 0, P: 0, T: 0, BP: 0, PP: 0 };
+    hist.forEach(h => { cnt[h.res]++; if (h.bp) cnt.BP++; if (h.pp) cnt.PP++; });
+    document.getElementById('cnt-B').innerText = cnt.B;
+    document.getElementById('cnt-P').innerText = cnt.P;
+    document.getElementById('cnt-T').innerText = cnt.T;
+    document.getElementById('cnt-BP').innerText = cnt.BP;
+    document.getElementById('cnt-PP').innerText = cnt.PP;
+    document.getElementById('cnt-ALL').innerText = hist.length;
+
+    const beadEl = document.getElementById('bead-road'); beadEl.innerHTML = '';
+    const recent36 = hist.slice(-36);
+    for (let i = 0; i < 36; i++) {
+        const c = document.createElement('div'); c.className = 'r-cell';
+        const d = recent36[i];
+        if (d) {
+            const dot = document.createElement('div'); dot.className = `bead-dot bg-${d.res}`;
+            dot.innerText = d.is6 ? '6' : (d.res === 'B' ? '庄' : (d.res === 'P' ? '闲' : '和'));
+            if (d.bp) dot.innerHTML += '<span class="dot-bp"></span>';
+            if (d.pp) dot.innerHTML += '<span class="dot-pp"></span>';
+            c.appendChild(dot);
+        }
+        beadEl.appendChild(c);
+    }
+
+    const cols = getBigRoadCols(hist);
+    const bigMatrix = buildBigRoadGrid(cols, 18, 6);
+    const bigEl = document.getElementById('big-road'); bigEl.innerHTML = '';
+    for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 18; c++) {
+            const cell = document.createElement('div'); cell.className = 'r-cell';
+            const it = bigMatrix[r][c];
+            if (it) {
+                cell.innerHTML = `<div class="big-hollow-${it.res}">${it.pts !== '' ? it.pts : ''}</div>${it.ties ? '<div class="tie-slash"></div>' : ''}`;
+            }
+            bigEl.appendChild(cell);
+        }
+    }
+
+    const renderSub = (id, list, cls) => {
+        const el = document.getElementById(id); el.innerHTML = '';
+        const mat = buildGridMatrix(list, 12, 6);
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 12; c++) {
+                const cell = document.createElement('div'); cell.className = 'r-cell';
+                const v = mat[r][c];
+                if (v) cell.innerHTML = `<div class="${cls}-${v.res}"></div>`;
+                el.appendChild(cell);
+            }
+        }
+    };
+    renderSub('eye-road', getDerivedRoad(cols, 1), 'eye');
+    renderSub('small-road', getDerivedRoad(cols, 2), 'sm');
+    renderSub('cockroach-road', getDerivedRoad(cols, 3), 'ck');
+
+    const goodCnt = tables.filter(t => detectGoodRoad(getBigRoadCols(t.history)) !== null).length;
+    document.querySelectorAll('.goodroad-badge, #goodroad-modal span[style*="dc2626"]').forEach(el => {
+        el.innerText = goodCnt;
+    });
 }
 function renderGoodRoadList() {
     const listEl = document.getElementById('gr-list-body');
