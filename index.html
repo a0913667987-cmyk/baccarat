@@ -1628,7 +1628,6 @@ async function settleUserMoney(totalBet, win) {
     } finally {
         isSettling = false;
     }
-}
 async function runDealPhase(syncRoundId) {
     const curT = tables[curTable];
     const h = getSyncHand(curTable, syncRoundId);
@@ -1644,6 +1643,7 @@ async function runDealPhase(syncRoundId) {
         }
     }
     const hasBet = sumObj(confirmed) > 0;
+    const handBets = { ...confirmed };
     const sqMode = hasBet && sqPref !== 'none';
     const sqBar = document.getElementById('sq-bar');
     if (sqBar) sqBar.style.display = sqMode ? 'flex' : 'none';
@@ -1665,9 +1665,9 @@ async function runDealPhase(syncRoundId) {
     if (sqMode) { await sleep(1500); revealAll(); }
 
     const { pS, bS, code, is6, bp, pp } = h;
-    const totalBet = sumObj(confirmed);
- const win = calcHandWin(confirmed, h, isNoCommission);
-    lastBet = { ...confirmed };
+        const totalBet = sumObj(handBets);
+    const win = calcHandWin(handBets, h, isNoCommission);
+    lastBet = { ...handBets };
         curT.history.push({ res: code, pts: Math.max(pS, bS), is6, bp, pp });
     await settleUserMoney(totalBet, win);
     document.getElementById('led-win').innerText = Math.floor(win);
