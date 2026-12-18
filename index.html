@@ -1022,20 +1022,6 @@ function renderAllRoads() {
     renderSub('eye-road', getDerivedRoad(cols, 1), 'eye');
     renderSub('small-road', getDerivedRoad(cols, 2), 'sm');
     renderSub('cockroach-road', getDerivedRoad(cols, 3), 'ck');
-
-    const bAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'B' }]), 1).slice(-1)[0] || 'B';
-    const sAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'B' }]), 2).slice(-1)[0] || 'B';
-    const cAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'B' }]), 3).slice(-1)[0] || 'B';
-    document.getElementById('ask-b-1').className = `eye-${bAsk}`;
-    document.getElementById('ask-b-2').className = `sm-${sAsk}`;
-    document.getElementById('ask-b-3').className = `ck-${cAsk}`;
-
-    const pbAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'P' }]), 1).slice(-1)[0] || 'P';
-    const psAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'P' }]), 2).slice(-1)[0] || 'P';
-    const pcAsk = getDerivedRoad(getBigRoadCols([...hist, { res: 'P' }]), 3).slice(-1)[0] || 'P';
-    document.getElementById('ask-p-1').className = `eye-${pbAsk}`;
-    document.getElementById('ask-p-2').className = `sm-${psAsk}`;
-    document.getElementById('ask-p-3').className = `ck-${pcAsk}`;
 }
 function askRoad(side) { renderAllRoads(side); setTimeout(() => renderAllRoads(null), 2200); }
 
