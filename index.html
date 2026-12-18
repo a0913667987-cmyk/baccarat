@@ -810,24 +810,23 @@ function repeatBet() {
     }
     renderBetBadges(); updateActionBtn();
 }
-
 function cancelOrDeal() {
     if (phase !== 'BETTING') return;
     if (sumObj(pending) > 0) {
         pending = { player: 0, banker: 0, tie: 0, ppair: 0, bpair: 0, s6: 0 };
         tables[curTable].pend = { ...pending };
-        renderBetBadges(); updateActionBtn();
-    } else {
-        timeLeft = 1;
+        renderBetBadges();
+        updateActionBtn();
+        playSoftNote(320, 0.08);
     }
 }
 
 function updateActionBtn() {
     const btn = document.getElementById('red-action-btn');
-    if (phase !== 'BETTING') btn.innerText = '開牌中';
-    else btn.innerText = sumObj(pending) > 0 ? '✖取消' : '⚡開牌';
+    if (!btn) return;
+    btn.innerText = '✖';
+    btn.style.opacity = (phase === 'BETTING' && sumObj(pending) > 0) ? '1' : '0.45';
 }
-
 function renderBetBadges() {
     ['ppair', 's6', 'bpair', 'player', 'tie', 'banker'].forEach(s => {
         const el = document.getElementById('bet-' + s);
