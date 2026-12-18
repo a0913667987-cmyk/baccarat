@@ -567,14 +567,27 @@ async function syncFromCloud() {
         if (data && data.admin) { db = data; localStorage.setItem('bac_users_db', JSON.stringify(db)); }
     } catch (e) {}
 }
-
-async function saveDB() {
+async function saveDB(targetUser) {
     localStorage.setItem('bac_users_db', JSON.stringify(db));
-    if (cloudUrl) {
-        try { await fetch(cloudUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(db) }); } catch (e) {}
-    }
+    if (!cloudUrl) return;
+    const baseUrl = cloudUrl.replace(/\.json(\?.*)?$/, '');
+    try {
+        const u = targetUser || curUser;
+        if (u && db[u]) {
+            await fetch(`${baseUrl}/${encodeURIComponent(u)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(db[u])
+            });
+        } else {
+            await fetch(cloudUrl, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(db)
+            });
+        }
+    } catch (e) {}
 }
-
 function saveCloudUrl() {
     const val = document.getElementById('fb-url-inp').value.trim();
     if (val) cloudUrl = val;
@@ -693,14 +706,13 @@ function renderAdminList() {
         </div>`;
     }).join('');
 }
-
 async function adminTopup(u, dir = 1) {
     const val = parseFloat(document.getElementById('topup-' + u).value);
     if (isNaN(val) || val <= 0) return;
     if (dir === -1 && db[u].balance < val) return;
     db[u].balance = Math.round(((db[u].balance || 0) + val * dir) * 100) / 100;
     db[u].totalIn = Math.round(((db[u].totalIn || 0) + val * dir) * 100) / 100;
-    await saveDB();
+    await saveDB(u);
     renderAdminList();
     updateUI();
 }
@@ -711,20 +723,20 @@ async function adminClearBal(u) {
     const amt = db[u].balance;
     db[u].balance = 0;
     db[u].totalIn = Math.round(((db[u].totalIn || 0) - amt) * 100) / 100;
-    await saveDB();
+    await saveDB(u);
     renderAdminList();
     updateUI();
 }
+
 async function adminResetStats(u) {
     if (!confirm(`確定要將「${u}」的總補分、總輸贏與每日報表全部歸零嗎？`)) return;
     db[u].totalIn = 0;
     db[u].totalNet = 0;
     db[u].daily = {};
-    await saveDB();
+    await saveDB(u);
     renderAdminList();
     updateUI();
 }
-
 async function adminDeleteUser(u) {
     if (u === 'admin') return;
     if (!confirm(`⚠️ 確定要永久刪除帳號「${u}」嗎？刪除後無法恢復！`)) return;
