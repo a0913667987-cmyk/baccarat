@@ -754,6 +754,7 @@ function enterTable(idx) {
     curTable = idx;
     const t = tables[curTable];
     document.getElementById('room-name-badge').innerText = t.name;
+        document.getElementById('top-room-title').innerText = t.name;
     isNoCommission = t.noComm;
     document.getElementById('nocomm-pill').className = isNoCommission ? 'sw-pill on' : 'sw-pill';
     document.getElementById('banker-odds-lbl').innerText = isNoCommission ? '1:1 (6點0.5)' : '1:0.95';
