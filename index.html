@@ -2062,7 +2062,7 @@ function askNext(side) {
     const orig = tables.at(curTable).history;
     tables.at(curTable).history = temp;
     renderAllRoads();
-    setTimeout(() => { tables.at(curTable).history = orig; renderAllRoads(); }, 1200);
+    setTimeout(() => { tables.at(curTable).history = orig; renderAllRoads(); }, 800);
 }
 
 function calcHandWin(bets, h, noComm) {
