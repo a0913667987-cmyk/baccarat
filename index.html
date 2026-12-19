@@ -704,24 +704,52 @@ function playSoftNote(freq, dur = 0.14, vol = 0.04, type = 'sine') {
         osc.stop(now + dur + 0.02);
     } catch (e) {}
 }
+function playChipSFX() {
+    if (!sfxEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    try {
+        const now = audioCtx.currentTime;
+        [2400, 3150].forEach((freq, idx) => {
+            const t = now + idx * 0.032;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.045);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.18, t + 0.004);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.055);
+        });
+    } catch (e) {}
+}
 
-function scheduleLoungeBar() {
-    if (!audioCtx || !bgmPlaying) return;
-    const c0 = new Array(174.61, 220.00, 261.63, 329.63, 392.00);
-    const c1 = new Array(164.81, 196.00, 246.94, 293.66, 392.00);
-    const c2 = new Array(146.83, 174.61, 220.00, 261.63, 329.63);
-    const c3 = new Array(130.81, 196.00, 246.94, 293.66, 329.63);
-    const progression = new Array(c0, c1, c2, c3);
-    const chord = progression.at(bgmBar % progression.length);
-    const t0 = audioCtx.currentTime + 0.05;
-    const step = 0.68;
-
-    playWarmKey(chord.at(0), t0, 2.5, 0.09);
-    playWarmKey(chord.at(1), t0 + step * 0.5, 1.8, 0.06);
-    playWarmKey(chord.at(2), t0 + step * 1.2, 1.6, 0.065);
-    playWarmKey(chord.at(3), t0 + step * 2.0, 1.5, 0.06);
-    playWarmKey(chord.at(4), t0 + step * 2.8, 1.7, 0.055);
-    bgmBar++;
+function playWinCoinsSFX() {
+    if (!sfxEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    try {
+        const now = audioCtx.currentTime;
+        const notes = [1318.5, 1760, 2093, 2637, 3136];
+        notes.forEach((freq, idx) => {
+            const t = now + idx * 0.065;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.16, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.3);
+        });
+    } catch (e) {}
 }
 
 function toggleSFX() {
@@ -1336,7 +1364,7 @@ function selectChip(val) {
         c.classList.remove('active');
         if (Number(c.innerText) === val) c.classList.add('active');
     });
-    playSoftNote(740, 0.06, 0.04, 'sine');
+    playChipSFX();
 }
 
 function placeBet(spot) {
@@ -1349,7 +1377,7 @@ function placeBet(spot) {
     if (add <= 0) return;
 
     pending[spot] = Math.round(((pending[spot] || 0) + add) * 100) / 100;
-    playSoftNote(660, 0.06, 0.04, 'sine');
+        playChipSFX();
     renderBetBadges();
     updateUI();
         const betArea = document.querySelector('.bet-area');
@@ -1921,8 +1949,9 @@ async function runDealPhase(syncRoundId) {
     if (myToken !== curDealToken) return;
 
     const totalBet = sumObj(handBets);
-    const win = calcHandWin(handBets, h, isNoCommission);
-    if (totalBet > 0) await settleUserMoney(totalBet, win);
+     const win = calcHandWin(handBets, h, isNoCommission);
+    if (win > totalBet) playWinCoinsSFX();
+     if (totalBet > 0) await settleUserMoney(totalBet, win);
 
     document.getElementById('led-win').innerText = Math.floor(win);
     curT.history.push({ res: h.code, pts: Math.max(h.pS, h.bS), is6: h.is6, bp: h.bp, pp: h.pp, cards: dealOrderCards });
