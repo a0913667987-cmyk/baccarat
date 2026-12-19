@@ -1895,8 +1895,10 @@ async function runDealPhase(syncRoundId) {
         document.getElementById('vs-p-cards').innerHTML = h.p.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
         document.getElementById('vs-b-cards').innerHTML = h.b.map(c => `<div class="big-poker ${c.red?'red':''}"><div>${c.rank}</div><div style="text-align:right;">${c.suit}</div></div>`).join('');
                 const resTxt = h.code === 'P' ? '閒贏' : (h.code === 'B' ? '莊家贏' : '和局');
+        const resColor = h.code === 'P' ? '#60a5fa' : (h.code === 'B' ? '#f87171' : '#4ade80');
         const netWin = Math.round((win - totalBet) * 100) / 100;
-        const netStr = netWin > 0 ? ` +${netWin}` : (netWin < 0 ? ` ${netWin}` : ' 0');
+        const netStr = netWin > 0 ? `+${netWin}` : (netWin < 0 ? `${netWin}` : '0');
+        const netColor = netWin > 0 ? '#4ade80' : (netWin < 0 ? '#f87171' : '#e2e8f0');
         const banner = document.getElementById('vs-win-banner');
         banner.className = '';
         banner.style.cssText = `
@@ -1912,10 +1914,9 @@ async function runDealPhase(syncRoundId) {
             font-size: 1.05rem !important;
             font-weight: 900 !important;
             letter-spacing: 1px;
-            color: ${h.code === 'P' ? '#60a5fa' : (h.code === 'B' ? '#f87171' : '#4ade80')} !important;
             text-shadow: 0 2px 6px rgba(0,0,0,0.95);
         `;
-        banner.innerText = resTxt + netStr;
+        banner.innerHTML = `<span style="color:${resColor};">${resTxt}</span> <span style="color:${netColor};">${netStr}</span>`;
         document.getElementById('vs-overlay').style.display = 'flex';
         await sleep(2300);
         document.getElementById('vs-overlay').style.display = 'none';
