@@ -341,13 +341,16 @@ input { outline: none; font-family: inherit; user-select: text; }
 
 <!-- 4. 黑金碳纖絨布發牌檯 + 藍紅烈焰對撞 VS 開牌橫幅 -->
 <div class="stage-wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.7rem;color:#cbd5e1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.7rem;color:#cbd5e1;">
         <button class="nav-btn gold-outline" style="padding:2px 8px;" onclick="openFullShoe()">🃏 完整牌靴</button>
-        <span id="stage-status-pill" class="status-pill">下注倒數 15s</span>
-        <span>已使用: <b id="used-cards-num" style="color:#fde047;">0</b>/416</span>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <span style="font-size:0.65rem;color:#cbd5e1;line-height:1;">已使用: <b id="used-cards-num" style="color:#fde047;">0</b>/416</span>
+            <span id="stage-status-pill" class="status-pill">下注倒數 15s</span>
+        </div>
+        <div class="shoe-box-icon" id="shoe-source" style="transform:scale(0.62);transform-origin:right center;margin:-10px 0;"><div class="shoe-top-card">黑峰</div></div>
     </div>
 
-    <div class="arm-arena">
+    <div class="arm-arena" style="justify-content:center;padding-left:14px;">
         <div class="hand-zone">
             <div class="hand-title" style="color:#60a5fa;">閒 PLAYER <b id="p-pts" style="color:#fde047;">0</b></div>
             <div class="cards-box" id="p-slots"></div>
@@ -357,9 +360,7 @@ input { outline: none; font-family: inherit; user-select: text; }
             <div class="hand-title" style="color:#f87171;">莊 BANKER <b id="b-pts" style="color:#fde047;">0</b></div>
             <div class="cards-box" id="b-slots"></div>
         </div>
-        <div class="shoe-box-icon" id="shoe-source"><div class="shoe-top-card">黑峰</div></div>
     </div>
-
     <div id="vs-overlay">
         <div class="vs-bar fire-clash">
             <div style="display:flex;align-items:center;gap:10px;">
