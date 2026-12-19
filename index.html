@@ -482,6 +482,10 @@ input { outline: none; font-family: inherit; user-select: text; }
         </div>
         <button id="lb-nocomm-btn" class="nav-btn" style="padding:4px 9px;" onclick="toggleNoComm()">免傭:關</button>
     </div>
+          <div id="lb-float-actions" style="display:none; position:fixed; z-index:9999; gap:8px; transform:translate(-50%, -105%); transition:top 0.15s ease, left 0.15s ease;">
+        <button class="float-round-btn cancel" onclick="cancelGoodRoadBets()">✕</button>
+        <button class="float-round-btn confirm" onclick="confirmGoodRoadBets()">✓</button>
+    </div>  
     <div id="lobby-list" class="modal-body lobby-grid"></div>
     <div id="lobby-multi-bar" class="chip-bar" style="display:none;background:#0f172a;border-top:1.5px solid #eab308;box-shadow:0 -6px 20px rgba(0,0,0,0.85);">
         <div class="chip-scroll-row">
@@ -1590,18 +1594,21 @@ function stageGoodRoadBet(idx, side, e) {
     playSoftNote(680, 0.06, 0.04, 'sine');
     renderGoodRoadList();
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
-        const grFloat = document.getElementById('gr-float-actions');
-    const clickedEl = document.querySelector(`#gr-list-body [onclick*="stageGoodRoadBet(${idx},'${side}'"]`) || document.querySelector(`#gr-list-body [onclick*="stageGoodRoadBet(${idx}, '${side}'"]`);
-    if (grFloat && clickedEl) {
+            const grModal = document.getElementById('goodroad-modal');
+    const isGrOpen = grModal && grModal.style.display !== 'none' && grModal.offsetParent !== null;
+    const targetFloat = document.getElementById(isGrOpen ? 'gr-float-actions' : 'lb-float-actions');
+    const listSelector = isGrOpen ? '#gr-list-body' : '#lobby-list';
+    const clickedEl = document.querySelector(`${listSelector} [onclick*="stageGoodRoadBet(${idx},'${side}'"]`) || document.querySelector(`${listSelector} [onclick*="stageGoodRoadBet(${idx}, '${side}'"]`);
+    if (targetFloat && clickedEl) {
         const cRect = clickedEl.getBoundingClientRect();
         let leftPos = cRect.left + (cRect.width / 2);
         leftPos = Math.max(42, Math.min(window.innerWidth - 42, leftPos));
         const topPos = cRect.top + 10;
-        grFloat.style.position = 'fixed';
-        grFloat.style.left = leftPos + 'px';
-        grFloat.style.top = topPos + 'px';
-        grFloat.style.zIndex = '9999';
-        grFloat.style.display = 'flex';
+        targetFloat.style.position = 'fixed';
+        targetFloat.style.left = leftPos + 'px';
+        targetFloat.style.top = topPos + 'px';
+        targetFloat.style.zIndex = '9999';
+        targetFloat.style.display = 'flex';
     }
 }
 
@@ -1611,6 +1618,8 @@ function cancelGoodRoadBets() {
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
     const grFloat = document.getElementById('gr-float-actions');
     if (grFloat) grFloat.style.display = 'none';
+    const lbFloat = document.getElementById('lb-float-actions');
+    if (lbFloat) lbFloat.style.display = 'none';
 }
 
 async function confirmGoodRoadBets() {
@@ -1644,6 +1653,8 @@ async function confirmGoodRoadBets() {
     renderGoodRoadList();
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
     await saveDB();
+        const lbFloat = document.getElementById('lb-float-actions');
+    if (lbFloat) lbFloat.style.display = 'none';
     const grFloat = document.getElementById('gr-float-actions');
     if (grFloat) grFloat.style.display = 'none';
 }
