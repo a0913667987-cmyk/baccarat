@@ -494,10 +494,6 @@ input { outline: none; font-family: inherit; user-select: text; }
             <div class="chip-item plaque" style="background:#b45309;" onclick="selectChip(1000)">1000</div>
             <div class="chip-item plaque" style="background:#b91c1c;" onclick="selectChip(5000)">5000</div>
         </div>
-        <div style="display:flex;gap:5px;margin-left:5px;flex-shrink:0;">
-            <button id="lb-confirm-btn" class="act-btn" style="background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;padding:7px 10px;" onclick="confirmGoodRoadBets()">✓ 確定</button>
-            <button class="act-btn" style="background:#dc2626;color:#fff;padding:7px 9px;" onclick="cancelGoodRoadBets()">✕</button>
-        </div>
     </div>
 </div>
 
@@ -547,6 +543,10 @@ input { outline: none; font-family: inherit; user-select: text; }
         <span>👍 好路投注（限紅 50 - 5000）</span>
         <button class="nav-btn" onclick="closeGoodRoad()">✕ 關閉</button>
     </div>
+        <div id="gr-float-actions" style="display:none; position:absolute; z-index:99; gap:8px; transform:translate(-50%, -105%); transition:top 0.15s ease, left 0.15s ease;">
+        <button class="float-round-btn cancel" onclick="cancelGoodRoadBets()">✕</button>
+        <button class="float-round-btn confirm" onclick="confirmGoodRoadBets()">✓</button>
+    </div>
     <div id="gr-list-body" class="modal-body" style="background:#0b1120;display:flex;flex-direction:column;gap:8px;"></div>
     <div class="chip-bar" style="background:#0f172a;border-top:1px solid #334155;">
         <div class="chip-scroll-row">
@@ -558,10 +558,6 @@ input { outline: none; font-family: inherit; user-select: text; }
             <div class="chip-item plaque" style="background:#6d28d9;" onclick="selectChip(500)">500</div>
             <div class="chip-item plaque" style="background:#b45309;" onclick="selectChip(1000)">1000</div>
             <div class="chip-item plaque" style="background:#b91c1c;" onclick="selectChip(5000)">5000</div>
-        </div>
-        <div style="display:flex;gap:5px;margin-left:5px;flex-shrink:0;">
-            <button class="act-btn" style="background:#16a34a;color:#fff;padding:7px 10px;" onclick="confirmGoodRoadBets()">✓ 確定</button>
-            <button class="act-btn" style="background:#dc2626;color:#fff;padding:7px 9px;" onclick="cancelGoodRoadBets()">✕</button>
         </div>
     </div>
 </div>
@@ -1594,12 +1590,27 @@ function stageGoodRoadBet(idx, side, e) {
     playSoftNote(680, 0.06, 0.04, 'sine');
     renderGoodRoadList();
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
+    const grModal = document.getElementById('goodroad-modal');
+    const grFloat = document.getElementById('gr-float-actions');
+    const clickedEl = e ? e.currentTarget : null;
+    if (grModal && grFloat && clickedEl) {
+        const mRect = grModal.getBoundingClientRect();
+        const cRect = clickedEl.getBoundingClientRect();
+        let leftPos = (cRect.left - mRect.left) + (cRect.width / 2);
+        leftPos = Math.max(42, Math.min(mRect.width - 42, leftPos));
+        const topPos = (cRect.top - mRect.top) + 12;
+        grFloat.style.left = leftPos + 'px';
+        grFloat.style.top = topPos + 'px';
+        grFloat.style.display = 'flex';
+    }
 }
 
 function cancelGoodRoadBets() {
     goodRoadPending = {};
     renderGoodRoadList();
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
+    const grFloat = document.getElementById('gr-float-actions');
+    if (grFloat) grFloat.style.display = 'none';
 }
 
 async function confirmGoodRoadBets() {
@@ -1633,8 +1644,9 @@ async function confirmGoodRoadBets() {
     renderGoodRoadList();
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
     await saveDB();
+    const grFloat = document.getElementById('gr-float-actions');
+    if (grFloat) grFloat.style.display = 'none';
 }
-
 function renderGoodRoadList() {
     const box = document.getElementById('gr-list-body');
     const badge = document.getElementById('gr-count-badge');
