@@ -733,13 +733,11 @@ function toggleSFX() {
     }
     if (sfxEnabled) playSoftNote(880, 0.08, 0.05, 'sine');
 }
-const BGM_BASE = 'https://cdn1.' + 'suno.ai/';
 const BGM_TRACKS = [
-    BGM_BASE + '8124323d-acf2-4776-8242-0f19071c38a1.mp3',
-    BGM_BASE + 'c0306b3a-c8bb-4428-9e7a-8f44c602c91d.mp3',
-    BGM_BASE + 'b7744fb6-d3a9-4fbc-bfda-d89113a7e2fe.mp3'
+    encodeURI('Screen_Recording_20261219_184349_Suno (audio-extractor.net).mp3'),
+    encodeURI('Screen_Recording_20261219_184731_Suno (audio-extractor.net).mp3'),
+    encodeURI('Screen_Recording_20261219_185129_Suno (audio-extractor.net).mp3')
 ];
-
 let bgmTrackIdx = 0;
 let bgmPlayer = null;
 let bgmUserOff = false;
