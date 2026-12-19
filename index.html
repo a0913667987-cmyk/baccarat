@@ -347,7 +347,7 @@ input { outline: none; font-family: inherit; user-select: text; }
             <span style="font-size:0.65rem;color:#cbd5e1;line-height:1;">已使用: <b id="used-cards-num" style="color:#fde047;">0</b>/416</span>
             <span id="stage-status-pill" class="status-pill">下注倒數 15s</span>
         </div>
-        <div class="shoe-box-icon" id="shoe-source" style="transform:scale(0.62);transform-origin:right center;margin:-10px 0;"><div class="shoe-top-card">黑峰</div></div>
+                <div class="shoe-box-icon" id="shoe-source" style="transform:rotate(145deg) scale(0.65) !important;transform-origin:center !important;margin:-8px 6px -8px 0 !important;"><div class="shoe-top-card">黑峰</div></div
     </div>
 
     <div class="arm-arena" style="justify-content:center;padding-left:14px;">
@@ -1838,11 +1838,29 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function renderSlots() {
     const pBox = document.getElementById('p-slots');
     const bBox = document.getElementById('b-slots');
-    const makeSlotHtml = (slot, isHoriz) => {
-        if (!slot) return `<div class="card-slot-empty"></div>`;
+        const makeSlotHtml = (slot, isHoriz) => {
+        const horizBoxStyle = isHoriz ? 'width:44px !important;height:32px !important;min-width:44px !important;align-self:center;box-sizing:border-box;' : '';
+        if (!slot) return `<div class="card-slot-empty" style="${horizBoxStyle}"></div>`;
         const seqTag = slot.seq ? `<span style="position:absolute;top:1px;right:2px;background:#16a34a;color:#fff;font-size:0.42rem;padding:0 2px;border-radius:2px;line-height:1.1;">${slot.seq}</span>` : '';
         if (slot.state === 'hidden') {
-            return `<div class="card-back ${slot.anim ? 'fly-in' : ''}" style="position:relative;">${seqTag}</div>`;
+            return `<div class="card-back ${slot.anim ? 'fly-in' : ''}" style="position:relative;${horizBoxStyle}">${seqTag}</div>`;
+        }
+        const animCls = slot.anim === 'flip' ? 'flip-in' : (slot.anim === 'draw' ? 'draw-in' : '');
+        if (isHoriz) {
+            return `<div class="poker-card ${slot.card.red ? 'red' : ''} ${animCls}" style="position:relative;${horizBoxStyle}transform:none !important;padding:2px 4px !important;display:flex;flex-direction:row;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.78rem;font-weight:900;line-height:1;">${slot.card.rank}</span>
+                ${seqTag}
+                <span style="font-size:0.82rem;line-height:1;">${slot.card.suit}</span>
+            </div>`;
+        }
+        return `<div class="poker-card ${slot.card.red ? 'red' : ''} ${animCls}" style="position:relative;">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span>${slot.card.rank}</span></div>
+            ${seqTag}
+            <div style="text-align:right;">${slot.card.suit}</div>
+        </div>`;
+    };
+    pBox.innerHTML = makeSlotHtml(pSlots.at(2), true) + makeSlotHtml(pSlots.at(0), false) + makeSlotHtml(pSlots.at(1), false);
+    bBox.innerHTML = makeSlotHtml(bSlots.at(0), false) + makeSlotHtml(bSlots.at(1), false) + makeSlotHtml(bSlots.at(2), true);
         }
         const animCls = slot.anim === 'flip' ? 'flip-in' : (slot.anim === 'draw' ? 'draw-in' : '');
         return `<div class="poker-card ${slot.card.red ? 'red' : ''} ${isHoriz ? 'horiz' : ''} ${animCls}" style="position:relative;">
