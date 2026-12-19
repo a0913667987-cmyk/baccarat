@@ -2057,25 +2057,17 @@ function renderAllRoads() {
     if (askP) askP.innerHTML = buildAskIcons('P');
 }
 let askTimer = null;
-let askOrigLen = null;
 function askNext(side) {
     const t = tables.at(curTable);
     if (!t) return;
-    if (askOrigLen !== null) {
-        t.history = t.history.slice(0, askOrigLen);
-    } else {
-        askOrigLen = t.history.length;
-    }
+    t.history = t.history.filter(item => !item.isAsk);
     if (askTimer) {
         clearTimeout(askTimer);
     }
     t.history.push({ res: side, code: side, pts: '', bp: false, pp: false, is6: false, isAsk: true });
     renderAllRoads();
     askTimer = setTimeout(() => {
-        if (askOrigLen !== null && t.history.length > askOrigLen) {
-            t.history = t.history.slice(0, askOrigLen);
-        }
-        askOrigLen = null;
+        t.history = t.history.filter(item => !item.isAsk);
         askTimer = null;
         renderAllRoads();
     }, 400);
