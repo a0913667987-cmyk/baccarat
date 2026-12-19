@@ -743,11 +743,10 @@ const BGM_TRACKS = [
 let bgmTrackIdx = 0;
 let bgmPlayer = null;
 let bgmUserOff = false;
-
 function initBgmPlayer() {
     if (bgmPlayer) return;
     bgmPlayer = new Audio();
-    bgmPlayer.volume = 0.45;
+    bgmPlayer.volume = 0.65;
     bgmPlayer.preload = 'auto';
     bgmPlayer.addEventListener('ended', () => {
         if (!bgmPlaying) return;
@@ -763,26 +762,28 @@ function initBgmPlayer() {
     });
 }
 
+function tryPlayBgmNow() {
+    if (!bgmPlaying || bgmUserOff) return;
+    initBgmPlayer();
+    if (!bgmPlayer.src) {
+        bgmPlayer.src = BGM_TRACKS[bgmTrackIdx];
+    }
+    if (bgmPlayer.paused) {
+        bgmPlayer.play().catch(() => {});
+    }
+}
+
+['pointerdown', 'touchstart', 'click'].forEach(evt => {
+    document.addEventListener(evt, tryPlayBgmNow, { passive: true });
+});
+
 function startBGM() {
     if (bgmUserOff) return;
     initBgmPlayer();
     bgmPlaying = true;
     const sw = document.getElementById('sw-bgm');
     if (sw) { sw.className = 'gold-switch on'; sw.innerText = 'ON'; }
-    if (!bgmPlayer.src) {
-        bgmPlayer.src = BGM_TRACKS[bgmTrackIdx];
-    }
-    if (bgmPlayer.paused) {
-        bgmPlayer.play().catch(() => {
-            const unlock = () => {
-                if (bgmPlaying && !bgmUserOff && bgmPlayer.paused) {
-                    bgmPlayer.play().catch(() => {});
-                }
-                document.removeEventListener('pointerdown', unlock);
-            };
-            document.addEventListener('pointerdown', unlock, { once: true });
-        });
-    }
+    tryPlayBgmNow();
 }
 
 function toggleBGM() {
@@ -795,7 +796,9 @@ function toggleBGM() {
         if (sw) { sw.className = 'gold-switch'; sw.innerText = 'OFF'; }
     } else {
         bgmUserOff = false;
-        startBGM();
+        bgmPlaying = true;
+        if (sw) { sw.className = 'gold-switch on'; sw.innerText = 'ON'; }
+        tryPlayBgmNow();
     }
 }
 
