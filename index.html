@@ -1590,17 +1590,17 @@ function stageGoodRoadBet(idx, side, e) {
     playSoftNote(680, 0.06, 0.04, 'sine');
     renderGoodRoadList();
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
-    const grModal = document.getElementById('goodroad-modal');
-    const grFloat = document.getElementById('gr-float-actions');
-    const clickedEl = e ? e.currentTarget : null;
-    if (grModal && grFloat && clickedEl) {
-        const mRect = grModal.getBoundingClientRect();
+        const grFloat = document.getElementById('gr-float-actions');
+    const clickedEl = document.querySelector(`#gr-list-body [onclick*="stageGoodRoadBet(${idx},'${side}'"]`) || document.querySelector(`#gr-list-body [onclick*="stageGoodRoadBet(${idx}, '${side}'"]`);
+    if (grFloat && clickedEl) {
         const cRect = clickedEl.getBoundingClientRect();
-        let leftPos = (cRect.left - mRect.left) + (cRect.width / 2);
-        leftPos = Math.max(42, Math.min(mRect.width - 42, leftPos));
-        const topPos = (cRect.top - mRect.top) + 12;
+        let leftPos = cRect.left + (cRect.width / 2);
+        leftPos = Math.max(42, Math.min(window.innerWidth - 42, leftPos));
+        const topPos = cRect.top + 10;
+        grFloat.style.position = 'fixed';
         grFloat.style.left = leftPos + 'px';
         grFloat.style.top = topPos + 'px';
+        grFloat.style.zIndex = '9999';
         grFloat.style.display = 'flex';
     }
 }
