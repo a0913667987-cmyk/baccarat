@@ -1838,38 +1838,30 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function renderSlots() {
     const pBox = document.getElementById('p-slots');
     const bBox = document.getElementById('b-slots');
-        const makeSlotHtml = (slot, isHoriz) => {
-        const horizBoxStyle = isHoriz ? 'width:44px !important;height:32px !important;min-width:44px !important;align-self:center;box-sizing:border-box;' : '';
-        if (!slot) return `<div class="card-slot-empty" style="${horizBoxStyle}"></div>`;
-        const seqTag = slot.seq ? `<span style="position:absolute;top:1px;right:2px;background:#16a34a;color:#fff;font-size:0.42rem;padding:0 2px;border-radius:2px;line-height:1.1;">${slot.seq}</span>` : '';
+            const makeSlotHtml = (slot, isHoriz) => {
+        const slotSizeStyle = isHoriz
+            ? 'width:56px !important;height:40px !important;min-width:56px !important;align-self:center;box-sizing:border-box;'
+            : 'width:46px !important;height:66px !important;min-width:46px !important;box-sizing:border-box;';
+        if (!slot) return `<div class="card-slot-empty" style="${slotSizeStyle}"></div>`;
+        const seqTag = slot.seq ? `<span style="position:absolute;top:2px;right:2px;background:#16a34a;color:#fff;font-size:0.46rem;padding:0 3px;border-radius:2px;line-height:1.1;">${slot.seq}</span>` : '';
         if (slot.state === 'hidden') {
-            return `<div class="card-back ${slot.anim ? 'fly-in' : ''}" style="position:relative;${horizBoxStyle}">${seqTag}</div>`;
+            return `<div class="card-back ${slot.anim ? 'fly-in' : ''}" style="position:relative;${slotSizeStyle}">${seqTag}</div>`;
         }
         const animCls = slot.anim === 'flip' ? 'flip-in' : (slot.anim === 'draw' ? 'draw-in' : '');
         if (isHoriz) {
-            return `<div class="poker-card ${slot.card.red ? 'red' : ''} ${animCls}" style="position:relative;${horizBoxStyle}transform:none !important;padding:2px 4px !important;display:flex;flex-direction:row;justify-content:space-between;align-items:center;">
-                <span style="font-size:0.78rem;font-weight:900;line-height:1;">${slot.card.rank}</span>
+            return `<div class="poker-card ${slot.card.red ? 'red' : ''} ${animCls}" style="position:relative;${slotSizeStyle}transform:none !important;padding:3px 5px !important;display:flex;flex-direction:row;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.92rem;font-weight:900;line-height:1;">${slot.card.rank}</span>
                 ${seqTag}
-                <span style="font-size:0.82rem;line-height:1;">${slot.card.suit}</span>
+                <span style="font-size:0.96rem;line-height:1;">${slot.card.suit}</span>
             </div>`;
         }
-        return `<div class="poker-card ${slot.card.red ? 'red' : ''} ${animCls}" style="position:relative;">
-            <div style="display:flex;justify-content:space-between;align-items:center;"><span>${slot.card.rank}</span></div>
+        return `<div class="poker-card ${slot.card.red ? 'red' : ''} ${animCls}" style="position:relative;${slotSizeStyle}padding:4px 5px !important;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.96rem;font-weight:900;line-height:1;"><span>${slot.card.rank}</span></div>
             ${seqTag}
-            <div style="text-align:right;">${slot.card.suit}</div>
+            <div style="text-align:right;font-size:1.05rem;line-height:1;">${slot.card.suit}</div>
         </div>`;
     };
     pBox.innerHTML = makeSlotHtml(pSlots.at(2), true) + makeSlotHtml(pSlots.at(0), false) + makeSlotHtml(pSlots.at(1), false);
-    bBox.innerHTML = makeSlotHtml(bSlots.at(0), false) + makeSlotHtml(bSlots.at(1), false) + makeSlotHtml(bSlots.at(2), true);
-        }
-        const animCls = slot.anim === 'flip' ? 'flip-in' : (slot.anim === 'draw' ? 'draw-in' : '');
-        return `<div class="poker-card ${slot.card.red ? 'red' : ''} ${isHoriz ? 'horiz' : ''} ${animCls}" style="position:relative;">
-            <div style="display:flex;justify-content:space-between;align-items:center;"><span>${slot.card.rank}</span></div>
-            ${seqTag}
-            <div style="text-align:right;">${slot.card.suit}</div>
-        </div>`;
-    };
-        pBox.innerHTML = makeSlotHtml(pSlots.at(2), true) + makeSlotHtml(pSlots.at(0), false) + makeSlotHtml(pSlots.at(1), false);
     bBox.innerHTML = makeSlotHtml(bSlots.at(0), false) + makeSlotHtml(bSlots.at(1), false) + makeSlotHtml(bSlots.at(2), true);
     const calcPts = slots => slots.reduce((sum, s) => (s && s.state === 'open') ? (sum + s.card.val) % 10 : sum, 0);
     document.getElementById('p-pts').innerText = calcPts(pSlots);
