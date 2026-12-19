@@ -2056,15 +2056,28 @@ function renderAllRoads() {
     if (askB) askB.innerHTML = buildAskIcons('B');
     if (askP) askP.innerHTML = buildAskIcons('P');
 }
-
+let askTimer = null;
+let askOrigHist = null;
 function askNext(side) {
-    const temp = [...tables.at(curTable).history, { res: side }];
-    const orig = tables.at(curTable).history;
-    tables.at(curTable).history = temp;
+    const t = tables.at(curTable);
+    if (!t) return;
+    if (!askOrigHist) {
+        askOrigHist = [...t.history];
+    }
+    if (askTimer) {
+        clearTimeout(askTimer);
+    }
+    t.history = [...askOrigHist, { code: side, pts: '', bp: false, pp: false, tie: 0, isAsk: true }];
     renderAllRoads();
-    setTimeout(() => { tables.at(curTable).history = orig; renderAllRoads(); }, 800);
+    askTimer = setTimeout(() => {
+        if (askOrigHist) {
+            t.history = askOrigHist;
+            askOrigHist = null;
+        }
+        askTimer = null;
+        renderAllRoads();
+    }, 1000);
 }
-
 function calcHandWin(bets, h, noComm) {
     let win = 0;
     if (bets.player > 0) {
