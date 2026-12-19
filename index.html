@@ -735,24 +735,66 @@ function toggleSFX() {
 }
 
 function startBGM() {
-    initAudio();
-    if (bgmPlaying) return;
+const BGM_TRACKS = [
+    'https://suno.ai',
+    'https://suno.ai',
+    'https://suno.ai'
+];
+let bgmTrackIdx = 0;
+let bgmPlayer = null;
+let bgmUserOff = false;
+
+function initBgmPlayer() {
+    if (bgmPlayer) return;
+    bgmPlayer = new Audio();
+    bgmPlayer.volume = 0.45;
+    bgmPlayer.preload = 'auto';
+    bgmPlayer.addEventListener('ended', () => {
+        if (!bgmPlaying) return;
+        bgmTrackIdx = (bgmTrackIdx + 1) % BGM_TRACKS.length;
+        bgmPlayer.src = BGM_TRACKS[bgmTrackIdx];
+        bgmPlayer.play().catch(() => {});
+    });
+    bgmPlayer.addEventListener('error', () => {
+        if (!bgmPlaying) return;
+        bgmTrackIdx = (bgmTrackIdx + 1) % BGM_TRACKS.length;
+        bgmPlayer.src = BGM_TRACKS[bgmTrackIdx];
+        bgmPlayer.play().catch(() => {});
+    });
+}
+
+function startBGM() {
+    if (bgmUserOff) return;
+    initBgmPlayer();
     bgmPlaying = true;
     const sw = document.getElementById('sw-bgm');
     if (sw) { sw.className = 'gold-switch on'; sw.innerText = 'ON'; }
-    scheduleLoungeBar();
-    if (bgmTimer) clearInterval(bgmTimer);
-    bgmTimer = setInterval(scheduleLoungeBar, 2720);
+    if (!bgmPlayer.src) {
+        bgmPlayer.src = BGM_TRACKS[bgmTrackIdx];
+    }
+    if (bgmPlayer.paused) {
+        bgmPlayer.play().catch(() => {
+            const unlock = () => {
+                if (bgmPlaying && !bgmUserOff && bgmPlayer.paused) {
+                    bgmPlayer.play().catch(() => {});
+                }
+                document.removeEventListener('pointerdown', unlock);
+            };
+            document.addEventListener('pointerdown', unlock, { once: true });
+        });
+    }
 }
 
 function toggleBGM() {
-    initAudio();
+    initBgmPlayer();
     const sw = document.getElementById('sw-bgm');
     if (bgmPlaying) {
         bgmPlaying = false;
-        if (bgmTimer) clearInterval(bgmTimer);
+        bgmUserOff = true;
+        if (bgmPlayer) bgmPlayer.pause();
         if (sw) { sw.className = 'gold-switch'; sw.innerText = 'OFF'; }
     } else {
+        bgmUserOff = false;
         startBGM();
     }
 }
