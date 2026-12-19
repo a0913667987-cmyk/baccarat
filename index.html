@@ -2169,6 +2169,8 @@ function startRound() {
                 renderAllRoads();
                 renderShoeTrack();
                 updateUI();
+                const winEl = document.getElementById('led-win');
+if (winEl) winEl.innerText = '0';
                 dealHiddenCardsFromShoe(true);
             }
             pill.className = 'status-pill';
