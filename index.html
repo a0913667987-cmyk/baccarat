@@ -1445,11 +1445,11 @@ function getMiniDealOverlayHtml(tIdx) {
 
     const allDone = stepCount >= (h.p.length + h.b.length);
     const resBadge = allDone
-        ? `<span style="margin-left:6px;padding:1px 6px;border-radius:4px;font-size:0.65rem;background:${h.code==='P'?'#2563eb':(h.code==='B'?'#dc2626':'#16a34a')};color:#fff;">${h.code==='P'?'閒贏':(h.code==='B'?'莊贏':'和局')}</span>`
+                ? `<span style="position:absolute;right:8px;padding:1px 6px;border-radius:4px;font-size:0.65rem;background:${h.code==='P'?'#2563eb':(h.code==='B'?'#dc2626':'#16a34a')};color:#fff;">${h.code==='P'?'閒贏':(h.code==='B'?'莊贏':'和局')}</span>`
         : '';
 
     return `<div style="position:absolute;inset:0;background:rgba(6,10,19,0.84);backdrop-filter:blur(1.5px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;pointer-events:none;">
-        <div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:0.86rem;margin-bottom:4px;">
+        <div style="position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:0.86rem;margin-bottom:4px;">
             <span style="color:#60a5fa;"><b style="font-size:1rem;color:#fff;">${pPts}</b> 閒</span>
             <span style="color:#f87171;">莊 <b style="font-size:1rem;color:#fff;">${bPts}</b></span>
             ${resBadge}
