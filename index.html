@@ -1850,7 +1850,7 @@ function renderSlots() {
             <div style="text-align:right;">${slot.card.suit}</div>
         </div>`;
     };
-        pBox.innerHTML = makeSlotHtml(pSlots.at(0), false) + makeSlotHtml(pSlots.at(1), false) + makeSlotHtml(pSlots.at(2), true);
+        pBox.innerHTML = makeSlotHtml(pSlots.at(1), false) + makeSlotHtml(pSlots.at(0), false) + makeSlotHtml(pSlots.at(2), true);
     bBox.innerHTML = makeSlotHtml(bSlots.at(0), false) + makeSlotHtml(bSlots.at(1), false) + makeSlotHtml(bSlots.at(2), true);
     const calcPts = slots => slots.reduce((sum, s) => (s && s.state === 'open') ? (sum + s.card.val) % 10 : sum, 0);
     document.getElementById('p-pts').innerText = calcPts(pSlots);
