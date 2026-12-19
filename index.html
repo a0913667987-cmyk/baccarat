@@ -1594,8 +1594,8 @@ function stageGoodRoadBet(idx, side, e) {
     playSoftNote(680, 0.06, 0.04, 'sine');
     renderGoodRoadList();
     if (document.getElementById('lobby-modal').style.display === 'flex') openLobby();
-            const grModal = document.getElementById('goodroad-modal');
-    const isGrOpen = grModal && grModal.style.display !== 'none' && grModal.offsetParent !== null;
+                const inGoodRoad = document.querySelector(`#gr-list-body [onclick*="stageGoodRoadBet(${idx},'${side}'"]`) || document.querySelector(`#gr-list-body [onclick*="stageGoodRoadBet(${idx}, '${side}'"]`);
+    const isGrOpen = Boolean(inGoodRoad && inGoodRoad.offsetParent !== null);
     const targetFloat = document.getElementById(isGrOpen ? 'gr-float-actions' : 'lb-float-actions');
     const listSelector = isGrOpen ? '#gr-list-body' : '#lobby-list';
     const clickedEl = document.querySelector(`${listSelector} [onclick*="stageGoodRoadBet(${idx},'${side}'"]`) || document.querySelector(`${listSelector} [onclick*="stageGoodRoadBet(${idx}, '${side}'"]`);
