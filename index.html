@@ -147,9 +147,8 @@ input { outline: none; font-family: inherit; user-select: text; }
 .spot-chip-coin.plaque { width: 42px; height: 24px; border-radius: 5px; border: 1.5px solid #fef08a; font-size: 0.6rem; background-image: linear-gradient(135deg, rgba(255,255,255,0.28) 0%, transparent 50%, rgba(0,0,0,0.35) 100%); }
 .spot-chip-coin.plaque::before { inset: 2px; border-radius: 3px; }
 @keyframes chipPopIn { 0% { transform: scale(0.4) translateY(-10px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
-
-#float-bet-actions { display: none; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); gap: 14px; z-index: 30; }
-.float-round-btn { width: 44px; height: 44px; border-radius: 50%; font-size: 1.25rem; font-weight: 900; color: #fff; display: flex; align-items: center; justify-content: center; border: 2.5px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.85), inset 0 2px 4px rgba(255,255,255,0.45); }
+#float-bet-actions { display: none; position: absolute; z-index: 50; gap: 8px; transform: translate(-50%, -105%); transition: top 0.15s ease, left 0.15s ease; }
+.float-round-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 3px 8px rgba(0,0,0,0.5); }
 .float-round-btn.cancel { background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c); }
 .float-round-btn.confirm { background: radial-gradient(circle at 30% 30%, #4ade80, #15803d); border-color: #fde047; box-shadow: 0 0 18px rgba(74, 222, 128, 0.75), 0 6px 18px rgba(0,0,0,0.85); }
 
@@ -1296,6 +1295,18 @@ function placeBet(spot) {
     playSoftNote(660, 0.06, 0.04, 'sine');
     renderBetBadges();
     updateUI();
+        const betArea = document.querySelector('.bet-area');
+    const floatAct = document.getElementById('float-bet-actions');
+    const spotEl = document.querySelector(`[onclick*="placeBet('${spot}')"]`) || document.querySelector(`[onclick*='placeBet("${spot}")']`);
+    if (betArea && floatAct && spotEl) {
+        const areaRect = betArea.getBoundingClientRect();
+        const spotRect = spotEl.getBoundingClientRect();
+        let leftPos = (spotRect.left - areaRect.left) + (spotRect.width / 2);
+        leftPos = Math.max(42, Math.min(areaRect.width - 42, leftPos));
+        const topPos = (spotRect.top - areaRect.top) + 14;
+        floatAct.style.left = leftPos + 'px';
+        floatAct.style.top = topPos + 'px';
+    }
 }
 
 function cancelBet() {
