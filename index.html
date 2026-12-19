@@ -151,7 +151,36 @@ input { outline: none; font-family: inherit; user-select: text; }
 .float-round-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 3px 8px rgba(0,0,0,0.5); }
 .float-round-btn.cancel { background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c); }
 .float-round-btn.confirm { background: radial-gradient(circle at 30% 30%, #4ade80, #15803d); border-color: #fde047; box-shadow: 0 0 18px rgba(74, 222, 128, 0.75), 0 6px 18px rgba(0,0,0,0.85); }
-
+@keyframes flashWinP {
+    0%, 100% { box-shadow: none; border-color: rgba(255,255,255,0.12); }
+    16%, 50%, 84% { box-shadow: 0 0 18px rgba(59,130,246,0.95), inset 0 0 12px rgba(59,130,246,0.5); border-color: #60a5fa; }
+    33%, 66% { box-shadow: none; border-color: rgba(255,255,255,0.12); }
+}
+@keyframes flashWinB {
+    0%, 100% { box-shadow: none; border-color: rgba(255,255,255,0.12); }
+    16%, 50%, 84% { box-shadow: 0 0 18px rgba(239,68,68,0.95), inset 0 0 12px rgba(239,68,68,0.5); border-color: #f87171; }
+    33%, 66% { box-shadow: none; border-color: rgba(255,255,255,0.12); }
+}
+@keyframes flashWinT {
+    0%, 100% { box-shadow: none; border-color: rgba(255,255,255,0.12); }
+    16%, 50%, 84% { box-shadow: 0 0 18px rgba(34,197,94,0.95), inset 0 0 12px rgba(34,197,94,0.5); border-color: #4ade80; }
+    33%, 66% { box-shadow: none; border-color: rgba(255,255,255,0.12); }
+}
+@keyframes flashWinS6 {
+    0%, 100% { box-shadow: none; border-color: rgba(255,255,255,0.12); }
+    16%, 50%, 84% { box-shadow: 0 0 20px rgba(250,204,21,1), inset 0 0 14px rgba(250,204,21,0.6); border-color: #fde047; }
+    33%, 66% { box-shadow: none; border-color: rgba(255,255,255,0.12); }
+}
+@keyframes flashWinPair {
+    0%, 100% { box-shadow: none; }
+    16%, 50%, 84% { box-shadow: 0 0 16px rgba(192,132,252,1), inset 0 0 10px rgba(192,132,252,0.6); }
+    33%, 66% { box-shadow: none; }
+}
+.win-flash-P { animation: flashWinP 1.5s ease-in-out 1; }
+.win-flash-B { animation: flashWinB 1.5s ease-in-out 1; }
+.win-flash-T { animation: flashWinT 1.5s ease-in-out 1; }
+.win-flash-S6 { animation: flashWinS6 1.5s ease-in-out 1; }
+.win-flash-PAIR { animation: flashWinPair 1.5s ease-in-out 1; }
 .chip-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px; background: linear-gradient(180deg, #0b101d 0%, #05070e 100%); border-top: 1px solid rgba(250,204,21,0.25); box-shadow: inset 0 2px 6px rgba(0,0,0,0.9); flex-shrink: 0; }
 .chip-scroll-row { display: flex; align-items: center; gap: 5px; overflow-x: auto; padding: 3px 2px; scrollbar-width: none; -ms-overflow-style: none; }
 .chip-scroll-row::-webkit-scrollbar { display: none; }
